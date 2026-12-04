@@ -48,7 +48,9 @@ export function purchaseDecision(rows: ScoredCandidate[], request: string, expli
   if(currencies.size!==1 || !currencies.has('CNY') || modes.size!==1 || modes.has('unknown')) return {picks:selectPicks([]),reply:'当前只支持同币种人民币、同消费形式的价量比较。币种或消费形式未知/不一致，请补充确认，不作跨币种或堂饮与外带的性价比排名。'};
   const volume=request.match(/(?:只想喝|想喝|要喝|容量(?:为|是)?|想要)\s*(\d+(?:\.\d+)?)\s*ml/i);
   const desired=volume?Number(volume[1]):null;
-  const byUnit=/单位价.*(?:低|比较)|哪.*单位价|每\s*100\s*ml.*(?:低|便宜)|按单位价/i.test(request);
+  // "性价比/划算/值不值" is a value question even without the literal
+  // "单位价": rank by price-per-volume instead of falling back to taste/score.
+  const byUnit=/性价比|划算|值不值|单位价.*(?:低|比较)|哪.*单位价|每\s*100\s*ml.*(?:低|便宜)|按单位价/i.test(request);
   const byTotal=/最便宜|最低(?:杯价|价格)|杯价.*最低/.test(request);
   const ordered=[...rows].sort((a,b)=>{
     if(desired&&positive(a.volumeMl)&&positive(b.volumeMl)){

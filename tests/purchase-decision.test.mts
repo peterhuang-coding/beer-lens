@@ -29,6 +29,20 @@ test('missing price or serving never gives value winner',()=>{
  const r=run([c('A',1,60,300),missing],'这两款哪款性价比高？');assert.equal(r.picks.topPick.candidateId,'');assert.match(r.reply,/价格|容量/);assert.match(r.reply,/补充|提供/);
  }
 });
+test('最高性价比 ranks by unit price and surfaces a tie, not a higher-priced taste pick',()=>{
+ const rows=[
+  {...c('rated',1,120,300),style:'West Coast IPA',untappdScore:4.5,untappdRatingCount:1000},
+  {...c('tie-a',4,65,300),style:'West Coast IPA'},
+  {...c('tie-b',13,65,300),style:'Fruited Sour Ale'},
+  {...c('mid',8,70,300),style:'Double Hazy IPA'},
+ ];
+ const r=run(rows,'这里最高性价比的是什么？');
+ assert.match(r.reply,/21\.67/);
+ assert.match(r.reply,/杯价相同/);
+ assert.ok(['tie-a','tie-b'].includes(r.picks.topPick.candidateId),'lowest unit price wins');
+ assert.ok(['tie-a','tie-b'].includes(r.picks.safePick.candidateId),'the other tied offer is the backup');
+ assert.notEqual(r.picks.topPick.candidateId,'rated');
+});
 test('budget remains hard constraint even if excluded offer cheaper per ml',()=>{
  const r=run([c('A',1,40,300),c('B',7,60,1000)],'预算50元，哪款单位价低？');assert.equal(r.picks.topPick.candidateId,'A');
 });

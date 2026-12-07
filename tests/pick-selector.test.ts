@@ -14,7 +14,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { selectPicks } from "../lib/beer-agent/recommendation/pick-selector.ts";
-import { buildRecommendationReply } from "../lib/beer-agent/recommendation/reply-builder.ts";
+import { buildRecommendationReply, buildNewMenuIntro } from "../lib/beer-agent/recommendation/reply-builder.ts";
 import type { ScoredCandidate } from "../lib/beer-agent/recommendation/types.ts";
 
 function candidate(overrides: Partial<ScoredCandidate> & { candidateId: string }): ScoredCandidate {
@@ -150,6 +150,34 @@ test("explicit taste constraint outranks a rating-only dark lager", () => {
   const picks = selectPicks(menu, null, true);
   assert.equal(picks.topPick.candidateId, "pils");
   assert.equal(picks.safePick.candidateId, "kolsch");
+});
+
+// ── new-menu switch topic ──
+
+test("new-menu intro switches topic, asks direction, and keeps one preliminary", () => {
+  const menu = [
+    candidate({ candidateId: "ipa", displayName: "热带狂想", style: "Hazy IPA", price: 85, volumeMl: 300, worthScore: 55, fitScore: 60 }),
+    candidate({ candidateId: "lager", displayName: "皮尔森", style: "Pilsner", price: 75, volumeMl: 300, worthScore: 50, fitScore: 55 }),
+    candidate({ candidateId: "sour", displayName: "水果酸", style: "Fruited Sour", price: 90, volumeMl: 300, worthScore: 50, fitScore: 45 }),
+  ];
+  const picks = selectPicks(menu, null, true);
+  const intro = buildNewMenuIntro(menu, picks, "帮我看看这张图");
+  assert.match(intro, /已切换到这张新酒单/);
+  assert.match(intro, /旧菜单不再作为当前上下文/);
+  assert.match(intro, /你想喝什么/);
+  assert.match(intro, /初步建议/);
+  assert.match(intro, /每100ml/);
+  assert.ok(!intro.includes("整单解读"));
+});
+
+test("new-menu intro with an explicit IPA request asks for budget and bitterness", () => {
+  const menu = [
+    candidate({ candidateId: "ipa", displayName: "热带狂想", style: "Hazy IPA", price: 85, volumeMl: 300 }),
+  ];
+  const intro = buildNewMenuIntro(menu, selectPicks(menu), "这酒单帮我挑一杯 IPA，不要太苦");
+  assert.match(intro, /再告诉我预算/);
+  assert.match(intro, /容量/);
+  assert.match(intro, /怕不怕苦/);
 });
 
 // ── reply builder ──

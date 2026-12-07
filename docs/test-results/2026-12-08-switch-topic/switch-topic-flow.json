@@ -1,0 +1,85 @@
+{
+  "first": {
+    "ms": 13616,
+    "reply": "非啤酒/非标准项：#18 荔枝啤酒冰沙 荔枝青提冰沙、#19 山楂气泡水；菜单事实保留，但不作为啤酒推荐。\n\n已切换到这张新酒单（17 款；DDH Hazy IPA 2、Yuzu Rice Lager 1、Schwarzbier 1、New Zealand Lager 1）。旧菜单不再作为当前上下文。\n先不逐款展开。\n你已经有方向；再告诉我预算、容量（如300/425ml）和怕不怕苦，我会按每100ml重排。\n初步建议：先看 #7 故事流浪（空运最新批次） 双倍干投浑浊IPA（¥105 / 300ml（约 ¥35/100ml））。\n你说“我要喝 IPA，按每100ml比价”，我再按 IPA 和单位价重排。",
+    "candidates": 17,
+    "picks": {
+      "topPick": {
+        "candidateId": "ocr_7",
+        "label": "最佳",
+        "reason": "¥105 - 符合你要的IPA",
+        "worthScore": 45,
+        "fitScore": 55
+      },
+      "safePick": {
+        "candidateId": "ocr_7",
+        "label": "最稳",
+        "reason": "¥105 - 符合你要的IPA",
+        "worthScore": 45,
+        "fitScore": 55
+      },
+      "explorePick": {
+        "candidateId": "ocr_5",
+        "label": "尝新",
+        "reason": "¥110 - 符合你要的IPA",
+        "worthScore": 50,
+        "fitScore": 50
+      },
+      "avoidOrCaution": {
+        "candidateId": "ocr_4",
+        "label": "谨慎",
+        "reason": "¥105 - 符合你要的IPA",
+        "worthScore": 45,
+        "fitScore": 50
+      }
+    },
+    "menuAfter": 17,
+    "constraints": []
+  },
+  "followUp": {
+    "ms": 5,
+    "reply": "第4号 高级学术研究 双倍干投西海岸IPA：105元 / 300ml，35.00元/100ml；ABV 6.7%。\n第5号 同心（北公园合酿款） 三倍干投西海岸IPA：110元 / 300ml，36.67元/100ml；ABV 6.9%。\n第6号 西海岸IPA（风格标杆酒款）：125元 / 300ml，41.67元/100ml；ABV 7%。\n第7号 故事流浪（空运最新批次） 双倍干投浑浊IPA：105元 / 300ml，35.00元/100ml；ABV 7%。\n第8号 末日公路 双倍干投浑浊IPA：85元 / 425ml，20.00元/100ml；ABV 7%。\n第9号 怒海求生（酒花屠夫合酿款） 双倍浑浊IPA：80元 / 300ml，26.67元/100ml；ABV 8.5%。\n第10号 洛城之爱（空运最新批次） 三倍浑浊IPA：110元 / 300ml，36.67元/100ml；ABV 8.1%。\n首选 末日公路 双倍干投浑浊IPA：在可比较候选中单位价较低。\n备选 怒海求生（酒花屠夫合酿款） 双倍浑浊IPA：比首选便宜5元，容量300ml。\n以上只比较当前酒单图示价格，单位价低不代表品质更好；币种、消费形式需一致，不能据此声称市场最低价。实际苦度与新鲜度仍需确认。",
+    "candidates": 17,
+    "picks": {
+      "topPick": {
+        "candidateId": "ocr_8",
+        "label": "首选",
+        "reason": "85元 / 425ml，20.00元/100ml",
+        "worthScore": 45,
+        "fitScore": 73
+      },
+      "safePick": {
+        "candidateId": "ocr_9",
+        "label": "备选",
+        "reason": "80元 / 300ml，26.67元/100ml",
+        "worthScore": 40,
+        "fitScore": 65
+      },
+      "explorePick": {
+        "candidateId": "",
+        "label": "",
+        "reason": "暂无候选酒",
+        "worthScore": 0,
+        "fitScore": 0
+      },
+      "avoidOrCaution": {
+        "candidateId": "",
+        "label": "",
+        "reason": "暂无候选酒",
+        "worthScore": 0,
+        "fitScore": 0
+      }
+    },
+    "menuAfter": 17,
+    "constraints": [],
+    "intent": "menu_recommend"
+  },
+  "checks": {
+    "firstIsSwitchTopic": true,
+    "firstAsksPreference": true,
+    "firstStoresFullMenu": true,
+    "followUpKeepsMenu": true,
+    "followUpHasPer100ml": true,
+    "followUpHasIpaOnly": true
+  }
+}

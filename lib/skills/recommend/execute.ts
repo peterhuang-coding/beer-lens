@@ -6,6 +6,8 @@ import { resolveImageCall } from "../../multimodal/image-routing.ts";
 import { extractConstraints, mergeConstraints } from "../../beer-agent/recommendation/constraints.ts";
 import { parseMenuInput, inferStyle, hasNamedMenuItems, parseOrdinalReference } from "../../beer-agent/recommendation/menu-input.ts";
 import { recommendFromCandidates } from "../../beer-agent/recommendation/decision.ts";
+import { buildNewMenuIntro } from "../../beer-agent/recommendation/reply-builder.ts";
+import type { ScoredCandidate } from "../../beer-agent/recommendation/types.ts";
 import { formatImageCoverageNote } from "../../beer-agent/menu-coverage.ts";
 import { readShortTermMemory } from "../../beer-agent/memory/short-term.ts";
 import { throwIfTurnExpired } from "../../beer-agent/turn-deadline.ts";
@@ -36,7 +38,18 @@ async function handleImage(ctx: AgentContext): Promise<SkillResult> {
       throw new Error("OPENROUTER_API_KEY not configured");
     }
     const pipeline = await runImagePipeline(resolved.apiKey,ctx.imageDataUrl!,ctx.lastUserText,ctx.profileSummary??"",ctx.onProgress,{ signal: ctx.signal });
-    const result = await finish(ctx,pipeline.candidates,ctx.lastUserText,true,pipeline.candidates.length>0);
+    // A new image switches the active topic. Keep every scored candidate so
+    // the controller writes the full menu to short-term memory, but replace
+    // the long first-turn dump with a short direction prompt and one
+    // preliminary suggestion. The follow-up uses the stored menu.
+    const result = await finish(ctx,pipeline.candidates,ctx.lastUserText,true,false);
+    if (result.candidates.length > 0) {
+      result.reply = buildNewMenuIntro(
+        result.candidates as unknown as ScoredCandidate[],
+        result.picks,
+        ctx.lastUserText,
+      );
+    }
     // A lower row count can be a correct read of a cropped/reflective menu.
     // Surface the model's own boundaries; never silently call it complete.
     const coverage = formatImageCoverageNote(pipeline.stages?.extracted, pipeline.candidates.length);
@@ -101,16 +114,40 @@ async function handleText(ctx: AgentContext): Promise<SkillResult> {
   );
 }
 
+/**
+ * A one-line request such as "我要喝 IPA，按毫升比价" is a follow-up, not a
+ * new menu. A real text menu has multiple lines, a pipe separator, or a
+ * price+volume offer line. This guard runs only when an active menu exists.
+ */
+function looksLikeMenuBlock(text: string): boolean {
+  const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
+  if (lines.length >= 2) return true;
+  if (/\|/.test(text)) return true;
+  return /\d+\s*(?:元|¥|￥)\s*(?:\/|／)?\s*\d+\s*(?:ml|毫升)/i.test(text);
+}
+
+function isFollowUpRequest(text: string): boolean {
+  if (/(?:比价|性价比|单位价|每\s*100|按毫升|预算|哪款|推荐|要喝|想喝|怕苦|不怕苦|不苦|酒花|经典|多少钱|价格|第\s*[0-9一二三四五六七八九十])/i.test(text)) return true;
+  return text.trim().length <= 20 && /(?:IPA|拉格|皮尔森|酸啤|世涛|黑啤|小麦)/i.test(text);
+}
+
 export async function execute(ctx:AgentContext,_params:Record<string,unknown>):Promise<SkillResult> {
   if(ctx.hasImage&&ctx.imageDataUrl) return handleImage(ctx);
   const parsed=parseMenuInput(ctx.lastUserText);
-  if(parsed.isMenu) return handleText(ctx);
   const stm=await readShortTermMemory(ctx.conversationId,ctx.userId);
+  const hasMenu=(stm?.lastMenu?.candidates.length??0)>0;
+  // With an active menu, a short style/value question must use that menu.
+  // Otherwise parseMenuInput can mistake "我要喝 IPA，按毫升比价" for a new
+  // one-row menu and replace the 17-row snapshot.
+  if (hasMenu && isFollowUpRequest(ctx.lastUserText) && !looksLikeMenuBlock(ctx.lastUserText)) {
+    return handleFollowUp(ctx);
+  }
+  if(parsed.isMenu) return handleText(ctx);
   const isFollowUp=isDeterministicShortQuestion(ctx.lastUserText)||extractConstraints(ctx.lastUserText).length>0||/第\s*[一二三四五六七八九十0-9]+|哪(?:款|个)|换一款|再来一杯|性价比|划算|单位价|最便宜|少花|省钱/.test(ctx.lastUserText);
   // A newly supplied proper name takes precedence over a style word inside it.
   const newName=hasNamedMenuItems(parsed.items);
   const referencesPrevious=/^(?:第\s*[一二三四五六七八九十0-9]+|(?:菜单|酒单|推荐(?:列表)?(?:的)?)?第\s*[一二三四五六七八九十0-9]+|这个|这里面|这几款|这几杯|哪(?:个|款)|有没有|酒精度高不高|放宽到|调整到|提高到)/.test(ctx.lastUserText);
-  if((stm?.lastMenu?.candidates.length || referencesPrevious) && (isFollowUp || referencesPrevious) && !newName) return handleFollowUp(ctx);
+  if((hasMenu || referencesPrevious) && (isFollowUp || referencesPrevious) && !newName) return handleFollowUp(ctx);
   return handleText(ctx);
 }
 

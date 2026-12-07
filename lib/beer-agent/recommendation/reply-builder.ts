@@ -238,6 +238,52 @@ export function buildRecommendationReply(
   return lines.join("\n");
 }
 
+/**
+ * First image turn: switch the active topic to this new menu instead of
+ * dumping the whole menu and four picks. Ask for the user's direction and
+ * keep exactly one preliminary suggestion; the full menu stays in
+ * result.candidates so short-term memory can carry it into the follow-up.
+ */
+export function buildNewMenuIntro(
+  candidates: ScoredCandidate[],
+  picks: PickResult,
+  requestText = "",
+): string {
+  if (candidates.length === 0) return "没有识别到可确认的酒款，请补充清晰酒单或具体酒名。";
+  const styleCounts = new Map<string, number>();
+  for (const candidate of candidates) {
+    const style = candidate.style?.trim() || "风格未确认";
+    styleCounts.set(style, (styleCounts.get(style) ?? 0) + 1);
+  }
+  const styleText = [...styleCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([style, count]) => `${style} ${count}`)
+    .join("、");
+  const byId = new Map(candidates.map((candidate) => [candidate.candidateId, candidate]));
+  const preliminary =
+    byId.get(picks.safePick.candidateId) ??
+    byId.get(picks.topPick.candidateId) ??
+    candidates[0];
+  const number = preliminary
+    ? (Number.isInteger(preliminary.menuIndex) && preliminary.menuIndex > 0
+      ? preliminary.menuIndex
+      : candidates.indexOf(preliminary) + 1)
+    : 0;
+  const hasPreference = /IPA|ipa|拉格|皮尔森|酸|世涛|预算|苦|ml|毫升/i.test(requestText);
+  return [
+    `已切换到这张新酒单（${candidates.length} 款；${styleText}）。旧菜单不再作为当前上下文。`,
+    "先不逐款展开。",
+    hasPreference
+      ? "你已经有方向；再告诉我预算、容量（如300/425ml）和怕不怕苦，我会按每100ml重排。"
+      : "你想喝什么风格（IPA/拉格/酸啤/世涛）、预算多少、怕不怕苦？",
+    preliminary
+      ? `初步建议：先看 #${number} ${preliminary.displayName}（${formatOffer(preliminary) || "价格/容量待确认"}）。`
+      : "",
+    "你说“我要喝 IPA，按每100ml比价”，我再按 IPA 和单位价重排。",
+  ].filter(Boolean).join("\n");
+}
+
 function formatDelta(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
 }

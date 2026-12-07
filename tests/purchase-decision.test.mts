@@ -74,6 +74,17 @@ test('symbol-less OCR currency still cannot satisfy a yuan budget',()=>{
  assert.equal(r.picks.topPick.candidateId,'');
  assert.match(r.reply,/币种|没有/);
 });
+test('IPA value follow-up compares per 100ml and excludes non-IPA rows',()=>{
+ const rows=[
+  {...c('ipa-a',4,65,300),style:'West Coast IPA'},
+  {...c('ipa-b',5,85,300),style:'Hazy IPA'},
+  {...c('lager',2,75,300),style:'Lager'},
+ ];
+ const r=run(rows,'我要喝 IPA，按毫升比价，看看哪个性价比高');
+ assert.equal(r.picks.topPick.candidateId,'ipa-a');
+ assert.match(r.reply,/100ml/);
+ assert.ok(!/Lager/.test(r.reply));
+});
 test('怕苦/最不苦 is answered as low-bitterness with an IBU evidence limit',()=>{
  const rows=[
   {...c('Pils',1,60,425),style:'Czech Pilsner',evidence:[{source:'ocr',confidence:0.8,summary:'¥60 / 425ml'}]},

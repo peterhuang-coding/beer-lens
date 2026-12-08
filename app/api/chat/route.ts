@@ -338,6 +338,37 @@ export async function POST(request: Request): Promise<Response> {
 
         const skillReply: AgentReply = result;
 
+        // Harness chat previously invoked the skill directly and never wrote
+        // short-term memory, so an image turn could not be followed by a
+        // menu question. Persist the full scored menu under the same web
+        // user+conversation; the next turn's recommend skill will read it.
+        if (skill_id === "menu_recommend" && result.candidates.length > 0) {
+          try {
+            const { updateShortTermMemory } = await import("@/lib/beer-agent/memory/short-term");
+            await updateShortTermMemory(ctx.request, {
+              reply: result.reply,
+              candidates: result.candidates,
+              picks: result.picks,
+              traceId: ctx.request.turnId,
+              turnId: ctx.request.turnId,
+              profileSummary: result.profileSummary ?? "",
+              intentResult: {
+                intents: [{ intent: "menu_recommend", confidence: 0.9, slots: {} }],
+                intent: "menu_recommend",
+                confidence: 0.9,
+                slots: {},
+                missingInfo: [],
+                routeReason: "harness image turn",
+                source: "rule",
+                isMultiIntent: false,
+              },
+              memoryDelta: { wroteShortTerm: true, wroteEpisodic: false, updatedProfile: false, notes: [] },
+            } as any);
+          } catch (error) {
+            console.warn("[chat] short-term menu write failed:", error);
+          }
+        }
+
         // post-skill hook: rule transform_reply may rewrite the user-visible
         // text. Annotations accumulate onto the SSE result payload so the
         // chat UI can read profile.bias_style etc.

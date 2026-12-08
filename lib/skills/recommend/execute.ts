@@ -127,7 +127,7 @@ function looksLikeMenuBlock(text: string): boolean {
 }
 
 function isFollowUpRequest(text: string): boolean {
-  if (/(?:比价|性价比|单位价|每\s*100|按毫升|预算|哪款|推荐|要喝|想喝|怕苦|不怕苦|不苦|酒花|经典|多少钱|价格|第\s*[0-9一二三四五六七八九十])/i.test(text)) return true;
+  if (/(?:比价|性价比|单位价|每\s*100|按毫升|预算|哪款|推荐|要喝|想喝|怕苦|不怕苦|不苦|酒花|经典|多少钱|价格|第\s*[0-9一二三四五六七八九十]|原厂|原产|taproom|杯子|85折|八五折|会员|折扣|溢价|按酒厂|哪家酒厂|哪个酒厂)/i.test(text)) return true;
   return text.trim().length <= 20 && /(?:IPA|拉格|皮尔森|酸啤|世涛|黑啤|小麦)/i.test(text);
 }
 

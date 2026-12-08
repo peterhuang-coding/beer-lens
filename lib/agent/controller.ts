@@ -17,7 +17,7 @@ import type { BeerDialogRequest, BeerDialogResponse } from "@/lib/beer-agent/dia
 import type { AgentTurnResult, SkillResult } from "./types";
 import { buildAgentContext, describeContext } from "./context";
 import { buildSkillPrompt, parseSkillSelection, ensureSkillsLoaded, getSkill } from "./skill-registry";
-import { knowledgeFollowUpIntent } from "./skill-routing";
+import { knowledgeFollowUpIntent, originBenchmarkIntent } from "./skill-routing";
 import { agentTextFetch } from "@/lib/beer-agent/text-client";
 import { createDeadlineSignal, isTurnDeadlineError, TurnDeadlineError, throwIfTurnExpired, turnModelOptions } from "@/lib/beer-agent/turn-deadline";
 import { writeTrace } from "@/lib/beer-agent/trace";
@@ -124,10 +124,11 @@ async function selectSkill(
   // "哪款是经典款") must reach the knowledge skill instead of another pick.
   // Image turns and explicit budget/price/selection requests keep the
   // deterministic recommendation path.
-  if (!ctx.hasImage && knowledgeFollowUpIntent(
-    ctx.lastUserText,
-    (ctx.memorySnapshot?.shortTerm?.lastMenuCandidateCount ?? 0) > 0,
-  )) {
+  const activeMenu = (ctx.memorySnapshot?.shortTerm?.lastMenuCandidateCount ?? 0) > 0;
+  if (!ctx.hasImage && originBenchmarkIntent(ctx.lastUserText, activeMenu)) {
+    return { skill: "recommend", reason: "origin taproom benchmark / local discount comparison", params: {}, source: "rule" };
+  }
+  if (!ctx.hasImage && knowledgeFollowUpIntent(ctx.lastUserText, activeMenu)) {
     return { skill: "beer-knowledge", reason: "sourced knowledge follow-up on active menu", params: {}, source: "rule" };
   }
 

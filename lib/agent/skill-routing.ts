@@ -6,6 +6,13 @@
  * or "哪款是经典款" is asking for sourced beer knowledge, not another pick.
  * Keep this decision pure so it can be tested without loading model code.
  */
+/** A question about origin taproom prices / local member+cup discounts must
+ *  use the deterministic origin benchmark, not the LLM knowledge skill. */
+export function originBenchmarkIntent(text: string, hasActiveMenu: boolean): boolean {
+  if (!hasActiveMenu) return false;
+  return /(?:原厂|原产|taproom|杯子|85折|八五折|会员|折扣|溢价|按酒厂|哪家酒厂|哪个酒厂|当地.*买|美国.*买)/i.test(text || "");
+}
+
 export function knowledgeFollowUpIntent(text: string, hasActiveMenu: boolean): boolean {
   if (!hasActiveMenu) return false;
   const normalized = (text || "").trim();

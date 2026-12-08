@@ -8,6 +8,7 @@ import { buildRecommendationReply } from './reply-builder.ts';
 import { buildSommelierMenuReply } from './sommelier-reply.ts';
 import { buildBeerDossier } from '../dossier/build-dossier.ts';
 import { applyPricePreference, strictPricePreferenceId } from './price-comparison.ts';
+import { buildOriginComparison, loadOriginEstimateData } from './origin-price.ts';
 import type { ScoredCandidate } from './types.ts';
 
 /** One decision path for image, text and follow-ups. Keep menu facts; constrain picks. */
@@ -43,33 +44,40 @@ export function recommendFromCandidates(
     if (approachable.length) eligible=approachable;
   }
   eligible = applyPricePreference(eligible,constraints);
-  const purchase = purchaseDecision(eligible, requestText, scope.explicit);
+  // A question about the brewery's own taproom price / local member+cup
+  // discounts must use the origin benchmark, not the menu-internal per-100ml
+  // path. The benchmark is explicitly an estimate layer.
+  const originIntent = /(?:原厂|原产|taproom|当地|国外|美国|杯子|85折|八五折|会员|折扣|溢价|按酒厂|哪家酒厂|哪个酒厂)/i.test(requestText);
+  const originComparison = originIntent
+    ? buildOriginComparison(eligible, constraints, requestText, loadOriginEstimateData())
+    : null;
+  const purchase = originComparison ? null : purchaseDecision(eligible, requestText, scope.explicit);
   // An explicit taste constraint must outrank a rating-only advantage; the
   // user asked for a style, not for the highest score on the shelf.
   const tasteConstrained = constraints.some(c =>
     c === "crisp" || c === "不苦" || c === "IPA" || c === "lager" ||
     c === "stout" || c === "sour" || c === "wheat" || c.startsWith("excludeStyle:")
   );
-  const picks = scope.error ? selectPicks([]) : purchase?.picks ?? selectPicks(
+  const picks = originComparison?.picks ?? (scope.error ? selectPicks([]) : purchase?.picks ?? selectPicks(
     eligible,
     strictPricePreferenceId(eligible,constraints),
     tasteConstrained,
-  );
+  ));
   const eligibleById = new Map(eligible.map(candidate=>[candidate.candidateId,candidate]));
-  let reply = scope.error ?? purchase?.reply ?? (eligible.length ? buildRecommendationReply(picks,eligible)
+  let reply = originComparison?.reply ?? (scope.error ?? purchase?.reply ?? (eligible.length ? buildRecommendationReply(picks,eligible)
     : scored.length ? '酒单上没有可以确认符合当前预算、容量、风格、苦度或酒精度要求的酒，暂不推荐。可以调整要求，或补充缺失的价格、容量、IBU 或酒精度。'
-      : '没有识别到可确认的酒款，请补充清晰酒单或具体酒名。');
+      : '没有识别到可确认的酒款，请补充清晰酒单或具体酒名。'));
   // “怕苦/最不苦” is a distinct question, not a repeat of the budget list.
   // State the evidence limit before the picks: without IBU the answer is a
   // style-level ranking, never a guarantee of absolute bitterness.
-  if (!scope.error && !purchase && eligible.length > 0 && /怕苦|怕太苦|最不苦|苦味重|受不了苦|低苦/.test(requestText)) {
+  if (!originComparison && !scope.error && !purchase && eligible.length > 0 && /怕苦|怕太苦|最不苦|苦味重|受不了苦|低苦/.test(requestText)) {
     const hasIbu = eligible.some(c => c.ibu != null && c.ibu >= 0);
     const note = hasIbu
       ? "有 IBU 的款按数值比较；未标 IBU 的款只能按风格通性判断，不能保证绝对苦度。"
       : "当前菜单没有标 IBU，不能保证绝对苦度；按风格通性，Kölsch、Pilsner 等清爽型通常比 IPA 更不苦。";
     reply = `${note}\n${reply}`;
   }
-  if (options.initialMenu && !scope.error && scored.length > 0) {
+  if (!originComparison && options.initialMenu && !scope.error && scored.length > 0) {
     reply = buildSommelierMenuReply(scored, picks, eligible);
   }
   // An explicit comparison may show every named offer with its price/volume/
@@ -102,9 +110,9 @@ export function recommendFromCandidates(
         : `酒单上的容量都未标出，无法确认是否符合约 ${n} ml 的要求（未知容量不能当匹配）。请说明图上实际可见的杯型，或明确说“容量不限”再放宽。`;
     }
   }
-  if (aroundClarification) reply = aroundClarification;
-  else if (excludedSection) reply = `${excludedSection}\n${reply}`;
-  if (!scope.error && aroundToken && eligible.length && !scope.explicit) {
+  if (!originComparison && aroundClarification) reply = aroundClarification;
+  else if (!originComparison && excludedSection) reply = `${excludedSection}\n${reply}`;
+  if (!originComparison && !scope.error && aroundToken && eligible.length && !scope.explicit) {
     reply = `先按酒单标出的 ${Number(aroundToken.split(':')[1])} ml 筛选。\n${reply}`;
   }
   return {

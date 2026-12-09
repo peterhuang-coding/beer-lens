@@ -15,6 +15,8 @@
     }
   },
   "tipRate": 0.1,
+  "actualBreweries": ["rar"],
+  "actualTierNote": "RaR is the only current actual taproom tier in this file. The RaR PDF does not list Plunder Buddies, so its row is a same-brewery tier proxy, not an exact beer quote.",
   "localDefaults": {
     "memberDiscount": 0.85,
     "cupDiscount": 0.15,

@@ -38,7 +38,8 @@
     "crawl:cli": "node --experimental-strip-types bin/beer-lens-crawl.mjs",
     "check": "npm test && npm run test:data && npm run typecheck && npm run build",
     "test:data": "python3 -m unittest discover -s tests/python",
-    "data:assets": "python3 scripts/beer-data-assets.py"
+    "data:assets": "python3 scripts/beer-data-assets.py",
+    "origin:fx": "node --import tsx scripts/update-origin-fx.mts"
   },
   "bin": {
     "beer-lens": "scripts/cli.mjs",

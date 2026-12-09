@@ -39,9 +39,32 @@
      - 绝对最低 #13/#4；最不亏 #13；IPA 里最划算 #4；按酒厂 CORAE 0.95x、RAR 1.26x、Radiant/Long Live 1.36x，Wills/Brasserie Du Mesorem 2.35x。
 - 命令/输出在任务临时目录；关键回复可由 `/chat` 重放。
 
+## 数据覆盖审计（2026-12-09）
+
+当前 2026-12-08 菜单 14 款：
+
+- **实际精确 taproom 报价：0 款**（没有一款有“同款同版本同形式”的公开 taproom 价）。
+- **同厂实际档位代理：1 款**（RaR：当前 BeerMenus PDF 的 8oz/16oz house/guest 档；该 PDF 没有 Plunder Buddies）。
+- **国家/酒厂档位估算：13 款**。
+- **无酒厂国家映射：0 款**（`On drop → AU` 已补）。
+
+来源核查：
+
+- Untappd Long Live（verified）菜单有 12oz/16oz 杯型，但**没有价格**；Ghost Berry Blast 也不在当前 tap list。
+- Untappd Holy Goat venue 未验证（last updated 05/05/25），没有菜单/价格。
+- BeerMenus：RaR 当前 PDF 可用，但无 Plunder；Brasserie Du Bas 页面 updated 2019，已过期，不当作当前价。
+- Long Live / Radiant 等官网不公开 taproom 杯价；Square/Toast 是零售/预定，形式不同。
+- 因此 13 款仍是估算，回复逐行标 `[估算]`，RaR 标 `[同厂实际档位代理]`。
+
+Harness 更新：
+
+- 回复头增加 `覆盖：实际精确 X / 同厂实际档位代理 Y / 估算 Z / 无映射 N；汇率龄 D 天`；超过 14 天提示刷新。
+- 新增 `scripts/update-origin-fx.mts` 与 `npm run origin:fx`，只更新 FX 快照，不动 taproom 档位。
+- 新增 `data/prices/README.md` 记录来源、缺口和更新规则。
+
 ## 回归
 
-- 新增 `tests/origin-price.test.mts` 4 个反例：85折+杯子15% 数值、IPA-only 排序、折扣 token、recommend 路径接入。
+- 新增 `tests/origin-price.test.mts` 4 个反例：85折+杯子15% 数值、IPA-only 排序、折扣 token、recommend 路径接入；并断言覆盖计数与 `[同厂实际档位代理]` 标记。
 - 全量 `npm run check`：**1132/1132 Node、38/38 Python、typecheck、build** 通过（以最终日志为准）。
 
 ## 边界

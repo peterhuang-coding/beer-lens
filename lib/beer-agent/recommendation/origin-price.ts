@@ -19,7 +19,7 @@ export type OriginCountry = {
   form: string;
   volumeMl: number;
   price: number;
-  tier: "actual" | "estimate";
+  tier: "actual" | "actual-tier-proxy" | "estimate";
   basis: string;
   source: string;
   checkedAt: string;
@@ -31,6 +31,8 @@ export type OriginEstimateData = {
   scope?: string;
   fx: { date: string; source: string; rates: Record<string, number> };
   tipRate: number;
+  actualBreweries?: string[];
+  actualTierNote?: string;
   localDefaults?: { memberDiscount?: number; cupDiscount?: number; note?: string };
   countries: Record<string, OriginCountry>;
   breweries: Record<string, string>;
@@ -43,7 +45,7 @@ export type OriginRow = {
   localUnit: number;
   originUnit: number;
   ratio: number;
-  tier: "actual" | "estimate";
+  tier: "actual" | "actual-tier-proxy" | "estimate";
   basis: string;
 };
 
@@ -51,6 +53,7 @@ export type OriginComparison = {
   reply: string;
   picks: PickResult;
   rows: OriginRow[];
+  coverage: { actual: number; tierProxy: number; estimate: number; missing: number; fxDate: string; fxAgeDays: number };
 };
 
 const DATA_RELATIVE = path.join("data", "prices", "origin-taproom-estimates.json");
@@ -173,22 +176,35 @@ export function buildOriginComparison(
     }
     const localUnit = candidate.price * discounts.multiplier / candidate.volumeMl * 100;
     const originUnit = spec.price * (1 + data.tipRate) * fx / spec.volumeMl * 100;
+    const breweryKey = normalizeBrewery(candidate.brewery);
+    const actualTier = (data.actualBreweries ?? []).map(normalizeBrewery).includes(breweryKey);
     compared.push({
       candidate,
       country,
       localUnit,
       originUnit,
       ratio: localUnit / originUnit,
-      tier: spec.tier,
+      tier: actualTier ? "actual-tier-proxy" : spec.tier,
       basis: spec.basis,
     });
   }
+
+  const fxAgeDays = Math.max(0, Math.floor((Date.now() - Date.parse(data.fx.date)) / 86_400_000));
+  const coverage = {
+    actual: compared.filter(row => row.tier === "actual").length,
+    tierProxy: compared.filter(row => row.tier === "actual-tier-proxy").length,
+    estimate: compared.filter(row => row.tier === "estimate").length,
+    missing: missing.length,
+    fxDate: data.fx.date,
+    fxAgeDays,
+  };
 
   if (compared.length === 0) {
     return {
       reply: `没有可用的原厂 taproom 估算：${missing.slice(0, 8).join("、")}。我不会拿别的酒或国家常数替代。`,
       picks: emptyPicks(),
       rows: [],
+      coverage,
     };
   }
 
@@ -213,7 +229,12 @@ export function buildOriginComparison(
     const number = Number.isInteger(row.candidate.menuIndex) && row.candidate.menuIndex > 0
       ? row.candidate.menuIndex
       : "?";
-    return `#${number} ${row.candidate.displayName}（${row.candidate.brewery || "酒厂未知"}，${row.country}）：本地 ${money(row.localUnit)} / 原厂估算 ${money(row.originUnit)} 元/100ml = ${ratioText(row.ratio)}`;
+    const marker = row.tier === "actual"
+      ? " [实际]"
+      : row.tier === "actual-tier-proxy"
+        ? " [同厂实际档位代理]"
+        : " [估算]";
+    return `#${number} ${row.candidate.displayName}（${row.candidate.brewery || "酒厂未知"}，${row.country}）：本地 ${money(row.localUnit)} / 原厂估算 ${money(row.originUnit)} 元/100ml = ${ratioText(row.ratio)}${marker}`;
   });
 
   const minLocal = byLocal[0].localUnit;
@@ -236,6 +257,7 @@ export function buildOriginComparison(
   return {
     reply: [
       `【原厂 taproom 估算】不是实际报价。原厂价=国家/酒厂 draft 档位 + ${Math.round(data.tipRate * 100)}% tips，汇率 ${data.fx.date}（${data.fx.source}）；本地价=菜单价×${Number(discounts.multiplier.toFixed(4))}（${discounts.label}）。`,
+      `覆盖：实际精确 ${coverage.actual} / 同厂实际档位代理 ${coverage.tierProxy} / 估算 ${coverage.estimate} / 无映射 ${coverage.missing}；汇率龄 ${coverage.fxAgeDays} 天${coverage.fxAgeDays > 14 ? "（已超过14天，请刷新）" : ""}。`,
       ...table,
       "",
       `绝对最低（本地每100ml）：${lowestLocal.map(row => `#${row.candidate.menuIndex || "?"} ${row.candidate.displayName} ${money(row.localUnit)}`).join("；")}。`,
@@ -243,9 +265,10 @@ export function buildOriginComparison(
       `按酒厂（同厂取最低倍数）：${breweryLines.join("；")}。`,
       ipaBest ? `IPA 里最划算：#${ipaBest.candidate.menuIndex || "?"} ${ipaBest.candidate.displayName}，${ratioText(ipaBest.ratio)}，本地 ${money(ipaBest.localUnit)} 元/100ml。` : "",
       missing.length ? `无原厂估算：${missing.slice(0, 8).join("、")}。` : "",
-      "边界：只有 RaR 的 $8/$10 16oz 档是当前实际 taproom 菜单；其余是国家/酒厂档位估算。不能把这套估算写成实际 taproom 报价，也不能拿别的酒/国家常数替代。",
+      `边界：只有 RaR 的 $8/$10 16oz 档是当前实际 taproom 菜单${data.actualTierNote ? `（${data.actualTierNote}）` : ""}；其余是国家/酒厂档位估算。不能把这套估算写成实际 taproom 报价，也不能拿别的酒/国家常数替代。`,
     ].filter(Boolean).join("\n"),
     picks,
     rows: compared,
+    coverage,
   };
 }

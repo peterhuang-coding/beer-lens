@@ -10,9 +10,11 @@ const data: OriginEstimateData = {
   kind: 'origin-taproom-estimate',
   fx: { date: '2026-12-08', source: 'fixture', rates: { USD: 6.6735, CAD: 4.6791, CNY: 1 } },
   tipRate: 0.10,
+  actualBreweries: ['rar'],
+  actualTierNote: 'fixture RaR tier proxy',
   localDefaults: { memberDiscount: 0.85, cupDiscount: 0.15 },
   countries: {
-    US: { currency: 'USD', form: 'draft', volumeMl: 473, price: 8, tier: 'actual', basis: 'fixture', source: 'fixture', checkedAt: '2026-12-08' },
+    US: { currency: 'USD', form: 'draft', volumeMl: 473, price: 8, tier: 'estimate', basis: 'fixture', source: 'fixture', checkedAt: '2026-12-08' },
     CA: { currency: 'CAD', form: 'draft', volumeMl: 473, price: 8, tier: 'estimate', basis: 'fixture', source: 'fixture', checkedAt: '2026-12-08' },
     CN: { currency: 'CNY', form: 'draft', volumeMl: 300, price: 45, tier: 'estimate', basis: 'fixture', source: 'fixture', checkedAt: '2026-12-08' },
   },
@@ -41,8 +43,13 @@ test('origin comparison applies member 85折 + cup 15% and per-100ml origin esti
   assert.equal(Number(cn.originUnit.toFixed(2)), 16.50);
   assert.ok(cn.ratio < us.ratio, 'CN estimate is less marked up in this fixture');
   assert.match(result.reply, /原厂 taproom 估算/);
+  assert.match(result.reply, /覆盖：实际精确 0/);
+  assert.match(result.reply, /同厂实际档位代理/);
   assert.match(result.reply, /按酒厂/);
   assert.match(result.reply, /绝对最低/);
+  assert.equal(result.coverage.tierProxy, 1);
+  assert.equal(result.coverage.estimate, 2);
+  assert.equal(result.coverage.missing, 0);
 });
 
 test('origin comparison keeps IPA-only rows when the active menu is filtered to IPA', () => {

@@ -46,6 +46,8 @@ export type OriginRow = {
   originUnit: number;
   ratio: number;
   tier: "actual" | "actual-tier-proxy" | "estimate";
+  untappdIdentity: "confirmed" | "version_unresolved" | "batch_unresolved" | "unmatched";
+  untappdRated: boolean;
   basis: string;
 };
 
@@ -53,7 +55,17 @@ export type OriginComparison = {
   reply: string;
   picks: PickResult;
   rows: OriginRow[];
-  coverage: { actual: number; tierProxy: number; estimate: number; missing: number; fxDate: string; fxAgeDays: number };
+  coverage: {
+    actual: number;
+    tierProxy: number;
+    estimate: number;
+    missing: number;
+    untappdConfirmed: number;
+    untappdRated: number;
+    untappdMissing: number;
+    fxDate: string;
+    fxAgeDays: number;
+  };
 };
 
 const DATA_RELATIVE = path.join("data", "prices", "origin-taproom-estimates.json");
@@ -178,6 +190,10 @@ export function buildOriginComparison(
     const originUnit = spec.price * (1 + data.tipRate) * fx / spec.volumeMl * 100;
     const breweryKey = normalizeBrewery(candidate.brewery);
     const actualTier = (data.actualBreweries ?? []).map(normalizeBrewery).includes(breweryKey);
+    const dossier = (candidate as unknown as { dossier?: { identity?: { identityStatus?: string }; rating?: { value?: unknown } } }).dossier;
+    const untappdIdentity = (["confirmed", "version_unresolved", "batch_unresolved", "unmatched"].includes(dossier?.identity?.identityStatus ?? "")
+      ? dossier?.identity?.identityStatus
+      : "unmatched") as OriginRow["untappdIdentity"];
     compared.push({
       candidate,
       country,
@@ -185,6 +201,8 @@ export function buildOriginComparison(
       originUnit,
       ratio: localUnit / originUnit,
       tier: actualTier ? "actual-tier-proxy" : spec.tier,
+      untappdIdentity,
+      untappdRated: Boolean(dossier?.rating?.value),
       basis: spec.basis,
     });
   }
@@ -195,6 +213,9 @@ export function buildOriginComparison(
     tierProxy: compared.filter(row => row.tier === "actual-tier-proxy").length,
     estimate: compared.filter(row => row.tier === "estimate").length,
     missing: missing.length,
+    untappdConfirmed: compared.filter(row => row.untappdIdentity === "confirmed").length,
+    untappdRated: compared.filter(row => row.untappdRated).length,
+    untappdMissing: compared.filter(row => row.untappdIdentity === "unmatched").length,
     fxDate: data.fx.date,
     fxAgeDays,
   };
@@ -234,7 +255,12 @@ export function buildOriginComparison(
       : row.tier === "actual-tier-proxy"
         ? " [同厂实际档位代理]"
         : " [估算]";
-    return `#${number} ${row.candidate.displayName}（${row.candidate.brewery || "酒厂未知"}，${row.country}）：本地 ${money(row.localUnit)} / 原厂估算 ${money(row.originUnit)} 元/100ml = ${ratioText(row.ratio)}${marker}`;
+    const untappd = row.untappdIdentity === "confirmed"
+      ? " · Untappd已确认"
+      : row.untappdIdentity === "version_unresolved" || row.untappdIdentity === "batch_unresolved"
+        ? " · Untappd版本未决"
+        : " · Untappd未匹配";
+    return `#${number} ${row.candidate.displayName}（${row.candidate.brewery || "酒厂未知"}，${row.country}）：本地 ${money(row.localUnit)} / 原厂估算 ${money(row.originUnit)} 元/100ml = ${ratioText(row.ratio)}${marker}${untappd}`;
   });
 
   const minLocal = byLocal[0].localUnit;
@@ -257,7 +283,7 @@ export function buildOriginComparison(
   return {
     reply: [
       `【原厂 taproom 估算】不是实际报价。原厂价=国家/酒厂 draft 档位 + ${Math.round(data.tipRate * 100)}% tips，汇率 ${data.fx.date}（${data.fx.source}）；本地价=菜单价×${Number(discounts.multiplier.toFixed(4))}（${discounts.label}）。`,
-      `覆盖：实际精确 ${coverage.actual} / 同厂实际档位代理 ${coverage.tierProxy} / 估算 ${coverage.estimate} / 无映射 ${coverage.missing}；汇率龄 ${coverage.fxAgeDays} 天${coverage.fxAgeDays > 14 ? "（已超过14天，请刷新）" : ""}。`,
+      `覆盖：原厂档位 实际精确 ${coverage.actual} / 同厂实际档位代理 ${coverage.tierProxy} / 估算 ${coverage.estimate} / 无映射 ${coverage.missing}；Untappd 款级 已确认 ${coverage.untappdConfirmed} / 有评分 ${coverage.untappdRated} / 未匹配 ${coverage.untappdMissing}；汇率龄 ${coverage.fxAgeDays} 天${coverage.fxAgeDays > 14 ? "（已超过14天，请刷新）" : ""}。`,
       ...table,
       "",
       `绝对最低（本地每100ml）：${lowestLocal.map(row => `#${row.candidate.menuIndex || "?"} ${row.candidate.displayName} ${money(row.localUnit)}`).join("；")}。`,

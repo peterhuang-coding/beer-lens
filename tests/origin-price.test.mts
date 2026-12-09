@@ -43,8 +43,12 @@ test('origin comparison applies member 85折 + cup 15% and per-100ml origin esti
   assert.equal(Number(cn.originUnit.toFixed(2)), 16.50);
   assert.ok(cn.ratio < us.ratio, 'CN estimate is less marked up in this fixture');
   assert.match(result.reply, /原厂 taproom 估算/);
-  assert.match(result.reply, /覆盖：实际精确 0/);
+  assert.match(result.reply, /覆盖：原厂档位 实际精确 0/);
+  assert.match(result.reply, /Untappd 款级 已确认 0/);
+  assert.match(result.reply, /Untappd未匹配/);
   assert.match(result.reply, /同厂实际档位代理/);
+  assert.equal(result.coverage.untappdConfirmed, 0);
+  assert.equal(result.coverage.untappdMissing, 3);
   assert.match(result.reply, /按酒厂/);
   assert.match(result.reply, /绝对最低/);
   assert.equal(result.coverage.tierProxy, 1);

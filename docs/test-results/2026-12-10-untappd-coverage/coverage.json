@@ -1,0 +1,35 @@
+{
+  "evidenceLayer": "current 2026-12-08 menu field replay against local curated supplement + SQLite; current origin estimate mapping; zero model/network; queue disabled",
+  "summary": {
+    "beers": 14,
+    "untappdConfirmed": 1,
+    "untappdUnmatched": 13,
+    "untappdRated": 1,
+    "dbRatings": 0,
+    "originMapped": 14,
+    "originActualProxy": 1,
+    "originEstimate": 13,
+    "originMissing": 0
+  },
+  "notes": [
+    "The 16 curated entries in data/menus/elnido-2026-11.json all carry brewery/brewery_aliases/sources, but they belong to a different menu snapshot; only Sunsmasher 2026 overlaps the current 14-row menu.",
+    "The 13 unmatched rows have OCR brewery text and an origin country mapping, but no verified Untappd beer page, brewery URL or rating. Do not call them Untappd-confirmed.",
+    "Untappd venue menus checked for Long Live and Holy Goat do not expose actual prices; taproom price coverage remains a separate estimate layer (RaR tier proxy only)."
+  ],
+  "rows": [
+    {"menuIndex":1,"displayName":"追随节拍 rhythm seekers","brewery":"everywhere","style":"München Dunkel","identity":"unmatched","rating":null,"untappdScore":null,"originCountry":"US","originTier":"estimate"},
+    {"menuIndex":2,"displayName":"凌云 L'Aspiration","brewery":"Brasserie Du Bas","style":"Bohemian Pilsner","identity":"unmatched","rating":null,"untappdScore":null,"originCountry":"CA","originTier":"estimate"},
+    {"menuIndex":3,"displayName":"热带狂想 Tropicalia","brewery":"Wills","style":"Hazy IPA","identity":"unmatched","rating":null,"untappdScore":null,"originCountry":"CA","originTier":"estimate"},
+    {"menuIndex":4,"displayName":"摸金校尉 Plunder Buddies","brewery":"RaR","style":"West Coast IPA","identity":"unmatched","rating":null,"untappdScore":null,"originCountry":"US","originTier":"actual-tier-proxy"},
+    {"menuIndex":5,"displayName":"街区IPA IPA De Quartier","brewery":"Wills","style":"Hazy IPA","identity":"unmatched","rating":null,"untappdScore":null,"originCountry":"CA","originTier":"estimate"},
+    {"menuIndex":6,"displayName":"战雾 Haze War","brewery":"Brasserie Du Bas","style":"American IPA","identity":"unmatched","rating":null,"untappdScore":null,"originCountry":"CA","originTier":"estimate"},
+    {"menuIndex":7,"displayName":"崩#0037 Demolition#0037","brewery":"Messorem","style":"Hazy IPA","identity":"unmatched","rating":null,"untappdScore":null,"originCountry":"CA","originTier":"estimate"},
+    {"menuIndex":8,"displayName":"破碎混沌 Broken chaos","brewery":"Re Ale Revival","style":"Double Hazy IPA","identity":"unmatched","rating":null,"untappdScore":null,"originCountry":"US","originTier":"estimate"},
+    {"menuIndex":9,"displayName":"星蚀 A Dark","brewery":"Radiant","style":"Black IPA","identity":"unmatched","rating":null,"untappdScore":null,"originCountry":"US","originTier":"estimate"},
+    {"menuIndex":11,"displayName":"烈日下的粉碎机 Sunsmasher 2026","brewery":"Holy Goat Brewing","style":"Sour - Fruited","identity":"confirmed","rating":{"score":3.99134,"count":808},"untappdScore":null,"originCountry":"UK","originTier":"estimate"},
+    {"menuIndex":12,"displayName":"尤尔朗姆 Yule Aged in Rum Barrels","brewery":"To Øl","style":"Imperial Sweet Stout","identity":"unmatched","rating":null,"untappdScore":null,"originCountry":"DK","originTier":"estimate"},
+    {"menuIndex":13,"displayName":"红颜荔枝 Love Lychee","brewery":"CORAE","style":"Fruited Sour","identity":"unmatched","rating":null,"untappdScore":null,"originCountry":"CN","originTier":"estimate"},
+    {"menuIndex":14,"displayName":"幽灵草莓大爆炸 Ghost Berry Blast","brewery":"Long Live","style":"Fruited Sour","identity":"unmatched","rating":null,"untappdScore":null,"originCountry":"US","originTier":"estimate"},
+    {"menuIndex":15,"displayName":"带我飞 Beam me up","brewery":"On drop","style":"Pastry Sour","identity":"unmatched","rating":null,"untappdScore":null,"originCountry":"AU","originTier":"estimate"}
+  ]
+}

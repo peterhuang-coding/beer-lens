@@ -194,6 +194,10 @@ export const MENU_SUPPLEMENT_ADDITIONS_RELATIVE_PATH =
 export const MENU_SUPPLEMENT_2026_11_RELATIVE_PATH =
   path.join("data", "menus", "elnido-2026-11.json");
 
+/** Dated 2026-12 El Nido tap-wall snapshot with Untappd identity/rating evidence. */
+export const MENU_SUPPLEMENT_2026_12_RELATIVE_PATH =
+  path.join("data", "menus", "elnido-2026-12.json");
+
 /**
  * Fail-soft reader for one fixed supplement file. Missing file, malformed JSON,
  * non-object payload or unreadable rows degrade to an empty list, never throw.
@@ -220,12 +224,13 @@ async function readSupplementFile(relativePath: string): Promise<MenuSupplementE
  * file discovery happens. Original entries come first, additions after.
  */
 export async function readMenuSupplements(): Promise<MenuSupplementEntry[]> {
-  const [original, additions, november] = await Promise.all([
+  const [original, additions, november, december] = await Promise.all([
     readSupplementFile(MENU_SUPPLEMENT_RELATIVE_PATH),
     readSupplementFile(MENU_SUPPLEMENT_ADDITIONS_RELATIVE_PATH),
     readSupplementFile(MENU_SUPPLEMENT_2026_11_RELATIVE_PATH),
+    readSupplementFile(MENU_SUPPLEMENT_2026_12_RELATIVE_PATH),
   ]);
-  return [...original, ...additions, ...november];
+  return [...original, ...additions, ...november, ...december];
 }
 
 // ── Strict matching ──

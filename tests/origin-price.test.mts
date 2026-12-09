@@ -48,6 +48,7 @@ test('origin comparison applies member 85折 + cup 15% and per-100ml origin esti
   assert.match(result.reply, /Untappd未匹配/);
   assert.match(result.reply, /同厂实际档位代理/);
   assert.equal(result.coverage.untappdConfirmed, 0);
+  assert.equal(result.coverage.untappdUnresolved, 0);
   assert.equal(result.coverage.untappdMissing, 3);
   assert.match(result.reply, /按酒厂/);
   assert.match(result.reply, /绝对最低/);

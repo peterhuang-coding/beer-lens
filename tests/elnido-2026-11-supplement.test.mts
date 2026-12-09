@@ -30,7 +30,14 @@ test("the 2026-11 supplement has 16 sourced rows with ratings and dated URLs", a
     assert.match(entry.rating.url, /^https:\/\/untappd\.com\/b\//);
     assert.ok(entry.rating.score >= 0 && entry.rating.score <= 5);
     assert.ok(entry.rating.count > 0);
-    assert.match(entry.rating.checked_at, /^2026-11-15/);
+    if (entry.menu_name === "Sunsmasher 2026") {
+      // Refreshed from the same beer page on 2026-12-10; the other 15 rows
+      // keep the original 2026-11-15 snapshot.
+      assert.equal(entry.rating.count, 818);
+      assert.match(entry.rating.checked_at, /^2026-12-10/);
+    } else {
+      assert.match(entry.rating.checked_at, /^2026-11-15/);
+    }
   }
   const all = await readMenuSupplements();
   assert.equal(all.filter(entry => entry.menu_id === "elnido-2026-11").length, 16);

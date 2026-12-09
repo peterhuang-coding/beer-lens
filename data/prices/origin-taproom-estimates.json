@@ -15,7 +15,7 @@
     }
   },
   "tipRate": 0.1,
-  "actualBreweries": ["rar"],
+  "actualBreweries": ["rar", "rar brewing"],
   "actualTierNote": "RaR is the only current actual taproom tier in this file. The RaR PDF does not list Plunder Buddies, so its row is a same-brewery tier proxy, not an exact beer quote.",
   "localDefaults": {
     "memberDiscount": 0.85,
@@ -87,8 +87,10 @@
   "breweries": {
     "everywhere": "US",
     "rar": "US",
+    "rar brewing": "US",
     "re ale revival": "US",
     "radiant": "US",
+    "radiant beer co": "US",
     "long live": "US",
     "long live beerworks": "US",
     "brasserie du bas": "CA",
@@ -102,7 +104,9 @@
     "to øl ": "DK",
     "corae": "CN",
     "drop lab": "AU",
-    "on drop": "AU"
+    "on drop": "AU",
+    "one drop": "AU",
+    "one drop brewing co": "AU"
   },
   "notes": [
     "All origin values add the configured 10% tip before FX conversion.",

@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "menu_id": "elnido-2026-12",
+  "entries": [
+    {
+      "id": "elnido-2026-12-01",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 1,
+      "menu_name": "追随节拍 rhythm seekers",
+      "name_zh": "追随节拍",
+      "brewery": "everywhere",
+      "brewery_aliases": ["everywhere", "Everywhere", "Everywhere Beer Co."],
+      "aliases": ["追随节拍 rhythm seekers", "追随节拍", "rhythm seekers", "Rhythm Seekers"],
+      "identity_status": "confirmed",
+      "canonical_name": "rhythm seekers",
+      "style": "Lager - Munich Dunkel",
+      "abv": 5.2,
+      "description_zh": "Untappd 索引：Lager - Munich Dunkel，5.2% ABV；everywhere。",
+      "observation": { "abv": 5.2, "price": 85, "volume_ml": 300, "currency": "CNY", "observed_at": "2026-12-08", "source": "menu_transcription" },
+      "sources": [
+        { "url": "https://untappd.com/b/everywhere-rhythm-seekers/6349372", "kind": "community", "access": "web_index_or_cache", "checked_at": "2026-12-10", "fields": ["identity", "style", "abv", "rating"] }
+      ],
+      "rating": { "score": 4.06, "count": 404, "url": "https://untappd.com/b/everywhere-rhythm-seekers/6349372", "checked_at": "2026-12-10" },
+      "issues": [],
+      "field_disagreements": {}
+    },
+    {
+      "id": "elnido-2026-12-02",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 2,
+      "menu_name": "凌云 L Aspiration",
+      "name_zh": "凌云",
+      "brewery": "Brasserie du Bas-Canada",
+      "brewery_aliases": ["Brasserie Du Bas", "Brasserie du Bas-Canada", "Brasserie Du Bas Canada"],
+      "aliases": ["凌云 L Aspiration", "L'Aspiration", "L Aspiration"],
+      "identity_status": "confirmed",
+      "canonical_name": "L'Aspiration",
+      "style": "Pilsner - Czech / Bohemian",
+      "abv": 5,
+      "description_zh": "Untappd 索引：Pilsner - Czech / Bohemian，5% ABV；Brasserie du Bas-Canada。",
+      "observation": { "abv": 5, "price": 75, "volume_ml": 300, "currency": "CNY", "observed_at": "2026-12-08", "source": "menu_transcription" },
+      "sources": [
+        { "url": "https://untappd.com/b/brasserie-du-bas-canada-l-aspiration/2732639", "kind": "community", "access": "web_index_or_cache", "checked_at": "2026-12-10", "fields": ["identity", "style", "abv", "rating"] }
+      ],
+      "rating": { "score": 3.81, "count": 1472, "url": "https://untappd.com/b/brasserie-du-bas-canada-l-aspiration/2732639", "checked_at": "2026-12-10" },
+      "issues": [],
+      "field_disagreements": {}
+    },
+    {
+      "id": "elnido-2026-12-03",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 3,
+      "menu_name": "热带狂想 Tropicalia",
+      "name_zh": "热带狂想",
+      "brewery": "WILLS",
+      "brewery_aliases": ["Wills", "WILLS", "Wills Beer"],
+      "aliases": ["热带狂想 Tropicalia", "热带狂想", "Tropicalia"],
+      "identity_status": "confirmed",
+      "canonical_name": "TROPICALIA",
+      "style": "IPA - New England / Hazy",
+      "abv": 6.5,
+      "description_zh": "Untappd 索引：IPA - New England / Hazy，6.5% ABV；WILLS。",
+      "observation": { "abv": 6.5, "price": 85, "volume_ml": 300, "currency": "CNY", "observed_at": "2026-12-08", "source": "menu_transcription" },
+      "sources": [
+        { "url": "https://untappd.com/b/wills-tropicalia/6646782", "kind": "community", "access": "web_index_or_cache", "checked_at": "2026-12-10", "fields": ["identity", "style", "abv", "rating"] }
+      ],
+      "rating": { "score": 3.98, "count": 645, "url": "https://untappd.com/b/wills-tropicalia/6646782", "checked_at": "2026-12-10" },
+      "issues": [],
+      "field_disagreements": {}
+    },
+    {
+      "id": "elnido-2026-12-04",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 4,
+      "menu_name": "摸金校尉 Plunder Buddies",
+      "name_zh": "摸金校尉",
+      "brewery": "RaR Brewing",
+      "brewery_aliases": ["RAR", "RaR", "RaR Brewing", "Re Ale Revival", "Real Ale Revival"],
+      "aliases": ["摸金校尉 Plunder Buddies", "摸金校尉", "Plunder Buddies"],
+      "identity_status": "confirmed",
+      "canonical_name": "Plunder Buddies",
+      "style": "IPA - American",
+      "abv": 7,
+      "description_zh": "Untappd 索引：IPA - American，7% ABV；RaR Brewing（Re Ale Revival 别名）。",
+      "observation": { "abv": 7, "price": 65, "volume_ml": 300, "currency": "CNY", "observed_at": "2026-12-08", "source": "menu_transcription" },
+      "sources": [
+        { "url": "https://untappd.com/b/rar-brewing-plunder-buddies/6755193", "kind": "community", "access": "web_index_or_cache", "checked_at": "2026-12-10", "fields": ["identity", "style", "abv", "rating"] }
+      ],
+      "rating": { "score": 3.91, "count": 716, "url": "https://untappd.com/b/rar-brewing-plunder-buddies/6755193", "checked_at": "2026-12-10" },
+      "issues": [],
+      "field_disagreements": {}
+    },
+    {
+      "id": "elnido-2026-12-05",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 5,
+      "menu_name": "街区IPA IPA De Quartier",
+      "name_zh": "街区IPA",
+      "brewery": "WILLS",
+      "brewery_aliases": ["Wills", "WILLS", "Wills Beer"],
+      "aliases": ["街区IPA IPA De Quartier", "街区IPA", "IPA De Quartier"],
+      "identity_status": "confirmed",
+      "canonical_name": "WILLS x VICES ET VERSA x LA COURTEPOINTE: IPA DE QUARTIER",
+      "style": "IPA - New England / Hazy",
+      "abv": 6,
+      "description_zh": "Untappd 索引：IPA - New England / Hazy，6% ABV；WILLS 与 Vices et Versa、La Courtepointe 合酿。",
+      "observation": { "abv": 6, "price": 85, "volume_ml": 300, "currency": "CNY", "observed_at": "2026-12-08", "source": "menu_transcription" },
+      "sources": [
+        { "url": "https://untappd.com/b/wills-wills-x-vices-et-versa-x-la-courtepointe-ipa-de-quartier/6267389", "kind": "community", "access": "web_index_or_cache", "checked_at": "2026-12-10", "fields": ["identity", "style", "abv", "rating"] }
+      ],
+      "rating": { "score": 3.94, "count": 1047, "url": "https://untappd.com/b/wills-wills-x-vices-et-versa-x-la-courtepointe-ipa-de-quartier/6267389", "checked_at": "2026-12-10" },
+      "issues": [],
+      "field_disagreements": {}
+    },
+    {
+      "id": "elnido-2026-12-06",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 6,
+      "menu_name": "战雾 Haze War",
+      "name_zh": "战雾",
+      "brewery": "Brasserie du Bas-Canada",
+      "brewery_aliases": ["Brasserie Du Bas", "Brasserie du Bas-Canada", "Brasserie Du Bas Canada"],
+      "aliases": ["战雾 Haze War", "战雾", "Haze War"],
+      "identity_status": "confirmed",
+      "canonical_name": "Haze War",
+      "style": "IPA - American",
+      "abv": 6.5,
+      "description_zh": "Untappd 索引：IPA - American，6.5% ABV；Brasserie du Bas-Canada。",
+      "observation": { "abv": 6.5, "price": 85, "volume_ml": 300, "currency": "CNY", "observed_at": "2026-12-08", "source": "menu_transcription" },
+      "sources": [
+        { "url": "https://untappd.com/b/brasserie-du-bas-canada-haze-war/5348069", "kind": "community", "access": "web_index_or_cache", "checked_at": "2026-12-10", "fields": ["identity", "style", "abv", "rating"] }
+      ],
+      "rating": { "score": 4.15, "count": 1229, "url": "https://untappd.com/b/brasserie-du-bas-canada-haze-war/5348069", "checked_at": "2026-12-10" },
+      "issues": [],
+      "field_disagreements": {}
+    },
+    {
+      "id": "elnido-2026-12-07",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 7,
+      "menu_name": "崩#0037 Demoliri#0037",
+      "name_zh": "崩",
+      "brewery": "Messorem",
+      "brewery_aliases": ["Messorem", "Messorem Brewing"],
+      "aliases": ["崩#0037 Demoliri#0037", "崩#0037", "Demoliri#0037", "Demoliri 0037"],
+      "identity_status": "confirmed",
+      "canonical_name": "Demoliri 0037",
+      "style": "IPA - New England / Hazy",
+      "abv": 7,
+      "description_zh": "Untappd 索引：IPA - New England / Hazy，7% ABV；Messorem Demoliri 系列 #0037。",
+      "observation": { "abv": 7, "price": 85, "volume_ml": 300, "currency": "CNY", "observed_at": "2026-12-08", "source": "menu_transcription" },
+      "sources": [
+        { "url": "https://untappd.com/b/messorem-demoliri-0037/6828598", "kind": "community", "access": "web_index_or_cache", "checked_at": "2026-12-10", "fields": ["identity", "style", "abv", "rating"] }
+      ],
+      "rating": { "score": 4.16, "count": 530, "url": "https://untappd.com/b/messorem-demoliri-0037/6828598", "checked_at": "2026-12-10" },
+      "issues": [],
+      "field_disagreements": {}
+    },
+    {
+      "id": "elnido-2026-12-08",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 8,
+      "menu_name": "破碎混沌 Broken chaos",
+      "name_zh": "破碎混沌",
+      "brewery": "RaR Brewing",
+      "brewery_aliases": ["Re Ale Revival", "Real Ale Revival", "Re Ale Revival Brewing", "RaR", "RaR Brewing"],
+      "aliases": ["破碎混沌 Broken chaos", "破碎混沌", "Broken chaos", "Broken Chaos"],
+      "identity_status": "confirmed",
+      "canonical_name": "Broken Chaos",
+      "style": "IPA - Imperial / Double New England / Hazy",
+      "abv": 9.1,
+      "description_zh": "Untappd 索引：IPA - Imperial / Double New England / Hazy，9.1% ABV；RaR Brewing（菜单酒厂 Re Ale Revival 为其别名）。",
+      "observation": { "abv": 9.1, "price": 110, "volume_ml": 300, "currency": "CNY", "observed_at": "2026-12-08", "source": "menu_transcription" },
+      "sources": [
+        { "url": "https://untappd.com/b/rar-brewing-broken-chaos/6790108", "kind": "community", "access": "web_index_or_cache", "checked_at": "2026-12-10", "fields": ["identity", "style", "abv", "rating"] }
+      ],
+      "rating": { "score": 4.46, "count": 393, "url": "https://untappd.com/b/rar-brewing-broken-chaos/6790108", "checked_at": "2026-12-10" },
+      "issues": ["brewery_alias_re_ale_revival_to_rar"],
+      "field_disagreements": {}
+    },
+    {
+      "id": "elnido-2026-12-09",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 9,
+      "menu_name": "星蚀 A Dark",
+      "name_zh": "星蚀",
+      "brewery": "Radiant Beer Co.",
+      "brewery_aliases": ["Radiant", "Radiant Beer Co.", "Radiant Beer Co"],
+      "aliases": ["星蚀 A Dark", "星蚀", "A Dark", "A Dark In the Light"],
+      "identity_status": "confirmed",
+      "canonical_name": "A Dark In the Light",
+      "style": "IPA - Black / Cascadian Dark Ale",
+      "abv": 7.1,
+      "description_zh": "Untappd 索引：IPA - Black / Cascadian Dark Ale，7.1% ABV；Radiant Beer Co.。",
+      "observation": { "abv": 7.1, "price": 70, "volume_ml": 300, "currency": "CNY", "observed_at": "2026-12-08", "source": "menu_transcription" },
+      "sources": [
+        { "url": "https://untappd.com/b/radiant-beer-co-a-dark-in-the-light/5626238", "kind": "community", "access": "web_index_or_cache", "checked_at": "2026-12-10", "fields": ["identity", "style", "abv", "rating"] }
+      ],
+      "rating": { "score": 3.94, "count": 573, "url": "https://untappd.com/b/radiant-beer-co-a-dark-in-the-light/5626238", "checked_at": "2026-12-10" },
+      "issues": [],
+      "field_disagreements": {}
+    },
+    {
+      "id": "elnido-2026-12-11",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 12,
+      "menu_name": "尤尔朗姆 Yule Aged in Rum Barrels",
+      "name_zh": "尤尔朗姆",
+      "brewery": "To Øl",
+      "brewery_aliases": ["To Øl", "To Ol", "To Øl Brewing"],
+      "aliases": ["尤尔朗姆 Yule Aged in Rum Barrels", "尤尔朗姆", "Yule Aged in Rum Barrels", "Yule Mælk Aged In Rum Barrels", "Yule Mælk Rum Barrel Aged"],
+      "identity_status": "batch_unresolved",
+      "canonical_name": null,
+      "style": "Stout - Imperial / Double Milk",
+      "abv": 15,
+      "description_zh": "Untappd 有两个相近记录：Yule Mælk Aged In Rum Barrels (2019) 4.28/275，Yule Mælk Rum Barrel Aged 无年份版 4.20/453；菜单未标年份，按批次未决处理。",
+      "observation": { "abv": 15, "price": 110, "volume_ml": 300, "currency": "CNY", "observed_at": "2026-12-08", "source": "menu_transcription" },
+      "sources": [
+        { "url": "https://untappd.com/b/to-ol-yule-maelk-aged-in-rum-barrels-2019/3808956", "kind": "community", "access": "web_index_or_cache", "checked_at": "2026-12-10", "fields": ["identity", "style", "abv"] },
+        { "url": "https://untappd.com/b/to-ol-yule-maelk-rum-barrel-aged/3495052", "kind": "community", "access": "web_index_or_cache", "checked_at": "2026-12-10", "fields": ["identity", "style", "abv"] }
+      ],
+      "rating": null,
+      "issues": ["menu_omits_year_untappd_has_2019_and_nv"],
+      "field_disagreements": {}
+    },
+    {
+      "id": "elnido-2026-12-13",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 14,
+      "menu_name": "幽灵草莓大爆炸 Ghost Berry Blast",
+      "name_zh": "幽灵草莓大爆炸",
+      "brewery": "Long Live Beerworks",
+      "brewery_aliases": ["Long Live!", "Long Live", "Long Live Beerworks"],
+      "aliases": ["幽灵草莓大爆炸 Ghost Berry Blast", "幽灵草莓大爆炸", "Ghost Berry Blast", "Ghost Berry Blast!"],
+      "identity_status": "version_unresolved",
+      "canonical_name": "Ghost Berry Blast!",
+      "style": "Sour - Fruited",
+      "abv": 5,
+      "description_zh": "Untappd 同名记录为 Sour - Fruited、5.0% ABV、3.88/132；菜单转录为 6.0% ABV，差异超出四舍五入，按版本未决处理，不套用评分。",
+      "observation": { "abv": 6, "price": 70, "volume_ml": 300, "currency": "CNY", "observed_at": "2026-12-08", "source": "menu_transcription" },
+      "sources": [
+        { "url": "https://untappd.com/b/long-live-beerworks-ghost-berry-blast/6298290", "kind": "community", "access": "web_index_or_cache", "checked_at": "2026-12-10", "fields": ["identity", "style", "abv", "rating"] }
+      ],
+      "rating": null,
+      "issues": ["menu_abv_6_vs_untappd_5_0"],
+      "field_disagreements": {}
+    },
+    {
+      "id": "elnido-2026-12-14",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 15,
+      "menu_name": "带我飞 Beam me up",
+      "name_zh": "带我飞",
+      "brewery": "One Drop Brewing Co",
+      "brewery_aliases": ["On drop", "On Drop", "One Drop", "One Drop Brewing Co"],
+      "aliases": ["带我飞 Beam me up", "带我飞", "Beam me up", "Beam Me Up", "BEAM ME UP*"],
+      "identity_status": "confirmed",
+      "canonical_name": "BEAM ME UP*",
+      "style": "Sour - Smoothie / Pastry",
+      "abv": 5.8,
+      "description_zh": "Untappd 索引：Sour - Smoothie / Pastry，5.8% ABV；One Drop Brewing Co。菜单酒厂 On drop 与 One Drop 仅差一个字母，按同一酒厂处理。",
+      "observation": { "abv": 5.8, "price": 90, "volume_ml": 300, "currency": "CNY", "observed_at": "2026-12-08", "source": "menu_transcription" },
+      "sources": [
+        { "url": "https://untappd.com/b/one-drop-brewing-co-beam-me-up/6775692", "kind": "community", "access": "web_index_or_cache", "checked_at": "2026-12-10", "fields": ["identity", "style", "abv", "rating"] }
+      ],
+      "rating": { "score": 4.24, "count": 196, "url": "https://untappd.com/b/one-drop-brewing-co-beam-me-up/6775692", "checked_at": "2026-12-10" },
+      "issues": ["brewery_on_drop_ocr_vs_one_drop"],
+      "field_disagreements": {}
+    }
+  ]
+}

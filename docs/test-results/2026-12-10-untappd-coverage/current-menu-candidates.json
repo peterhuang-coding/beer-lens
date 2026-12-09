@@ -1,0 +1,757 @@
+{
+  "version": 1,
+  "scope": "elnido 2026-12-08 menu field replay; sanitized candidates (no image bytes)",
+  "candidates": [
+    {
+      "candidateId": "ocr_1",
+      "menuIndex": 1,
+      "currency": "CNY",
+      "servingMode": "draught",
+      "displayName": "追随节拍 rhythm seekers",
+      "brewery": "everywhere",
+      "style": "Munich Dunkel",
+      "abv": 5.2,
+      "ibu": null,
+      "hops": [],
+      "worthScore": 50,
+      "fitScore": 50,
+      "riskFlags": [
+        "酒厂名称未独立核验",
+        "无评分数据",
+        "不符合要求的风格：IPA"
+      ],
+      "reason": "¥85",
+      "evidence": [
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "1 艾微儿|美国 ABV:5.2% 300ml ¥85 追随节拍 德式深色拉格 rhythm seekers Munich Dunkel everywhere | US"
+        },
+        {
+          "source": "agent_inference",
+          "confidence": 0.5,
+          "summary": "酒厂背景（非本款评分）：everywhere 库内 26 款均分 3.95；本款评分未知。"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单明示酒精度 5.2%（OCR 提取，以整合活动目录核对为准）"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单转录明示风格 Munich Dunkel（菜单转录观察，风格以公开来源核对为准）"
+        }
+      ],
+      "price": 85,
+      "volumeMl": 300,
+      "breweryCountry": "United States",
+      "sourceRiskFlags": [
+        "酒厂名称未独立核验"
+      ],
+      "rating": null,
+      "ratingsCount": null,
+      "riskReasons": [
+        "酒厂名称未独立核验",
+        "无评分数据，无法判断质量"
+      ],
+      "untappdScore": null,
+      "untappdRatingCount": null
+    },
+    {
+      "candidateId": "ocr_2",
+      "menuIndex": 2,
+      "currency": "CNY",
+      "servingMode": "draught",
+      "displayName": "凌云 L Aspiration",
+      "brewery": "Brasserie Du Bas",
+      "style": "Bohemian Pilsner",
+      "abv": 5,
+      "ibu": null,
+      "hops": [],
+      "worthScore": 50,
+      "fitScore": 50,
+      "riskFlags": [
+        "酒厂名称未独立核验",
+        "无评分数据",
+        "不符合要求的风格：IPA"
+      ],
+      "reason": "¥75",
+      "evidence": [
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "2 顺流而下|加拿大 ABV:5.0% 300ml ¥75 凌云 波西米亚皮尔森 L Aspiration Bohemian Pilsner Brasserie Du Bas | CA"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单明示酒精度 5%（OCR 提取，以整合活动目录核对为准）"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单转录明示风格 Bohemian Pilsner（菜单转录观察，风格以公开来源核对为准）"
+        }
+      ],
+      "price": 75,
+      "volumeMl": 300,
+      "sourceRiskFlags": [
+        "酒厂名称未独立核验"
+      ],
+      "rating": null,
+      "ratingsCount": null,
+      "riskReasons": [
+        "酒厂名称未独立核验",
+        "无评分数据，无法判断质量"
+      ],
+      "untappdScore": null,
+      "untappdRatingCount": null
+    },
+    {
+      "candidateId": "ocr_3",
+      "menuIndex": 3,
+      "currency": "CNY",
+      "servingMode": "draught",
+      "displayName": "热带狂想 Tropicalia",
+      "brewery": "Wills",
+      "style": "Hazy IPA",
+      "abv": 6.5,
+      "ibu": null,
+      "hops": [],
+      "worthScore": 50,
+      "fitScore": 55,
+      "riskFlags": [
+        "酒厂名称未独立核验",
+        "无评分数据",
+        "可能偏苦"
+      ],
+      "reason": "¥85 - 符合你要的IPA",
+      "evidence": [
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "3 本愿|加拿大 ABV:6.5% 300ml ¥85 热带狂想 浑浊IPA Tropicalia Hazy IPA Wills | CA"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单明示酒精度 6.5%（OCR 提取，以整合活动目录核对为准）"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单转录明示风格 Hazy IPA（菜单转录观察，风格以公开来源核对为准）"
+        }
+      ],
+      "price": 85,
+      "volumeMl": 300,
+      "sourceRiskFlags": [
+        "酒厂名称未独立核验"
+      ],
+      "rating": null,
+      "ratingsCount": null,
+      "riskReasons": [
+        "酒厂名称未独立核验",
+        "无评分数据，无法判断质量",
+        "IBU 未知；该风格可能偏苦，不能保证低苦味"
+      ],
+      "untappdScore": null,
+      "untappdRatingCount": null
+    },
+    {
+      "candidateId": "ocr_4",
+      "menuIndex": 4,
+      "currency": "CNY",
+      "servingMode": "draught",
+      "displayName": "摸金校尉 Plunder Buddies",
+      "brewery": "RAR",
+      "style": "West Coast IPA",
+      "abv": 7,
+      "ibu": null,
+      "hops": [],
+      "worthScore": 50,
+      "fitScore": 50,
+      "riskFlags": [
+        "酒厂名称未独立核验",
+        "无评分数据",
+        "可能偏苦"
+      ],
+      "reason": "¥65 - 符合你要的IPA",
+      "evidence": [
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "4 艾尔复兴|美国 ABV:7.0% 300ml ¥65 摸金校尉 西海岸IPA(伟大理念合酿款) Plunder Buddies West Coast IPA RAR | US"
+        },
+        {
+          "source": "agent_inference",
+          "confidence": 0.5,
+          "summary": "酒厂背景（非本款评分）：RaR Brewing 库内 8 款均分 3.9；本款评分未知。"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单明示酒精度 7%（OCR 提取，以整合活动目录核对为准）"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单转录明示风格 West Coast IPA（菜单转录观察，风格以公开来源核对为准）"
+        }
+      ],
+      "price": 65,
+      "volumeMl": 300,
+      "breweryCountry": "United States",
+      "sourceRiskFlags": [
+        "酒厂名称未独立核验"
+      ],
+      "rating": null,
+      "ratingsCount": null,
+      "riskReasons": [
+        "酒厂名称未独立核验",
+        "无评分数据，无法判断质量",
+        "IBU 未知；该风格可能偏苦，不能保证低苦味"
+      ],
+      "untappdScore": null,
+      "untappdRatingCount": null
+    },
+    {
+      "candidateId": "ocr_5",
+      "menuIndex": 5,
+      "currency": "CNY",
+      "servingMode": "draught",
+      "displayName": "街区IPA IPA De Quartier",
+      "brewery": "Wills",
+      "style": "Hazy IPA",
+      "abv": 6,
+      "ibu": null,
+      "hops": [],
+      "worthScore": 50,
+      "fitScore": 55,
+      "riskFlags": [
+        "酒厂名称未独立核验",
+        "无评分数据",
+        "可能偏苦"
+      ],
+      "reason": "¥85 - 符合你要的IPA",
+      "evidence": [
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "5 本愿|加拿大 ABV:6.0% 300ml ¥85 街区IPA 浑浊IPA IPA De Quartier Hazy IPA Wills | CA"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单明示酒精度 6%（OCR 提取，以整合活动目录核对为准）"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单转录明示风格 Hazy IPA（菜单转录观察，风格以公开来源核对为准）"
+        }
+      ],
+      "price": 85,
+      "volumeMl": 300,
+      "sourceRiskFlags": [
+        "酒厂名称未独立核验"
+      ],
+      "rating": null,
+      "ratingsCount": null,
+      "riskReasons": [
+        "酒厂名称未独立核验",
+        "无评分数据，无法判断质量",
+        "IBU 未知；该风格可能偏苦，不能保证低苦味"
+      ],
+      "untappdScore": null,
+      "untappdRatingCount": null
+    },
+    {
+      "candidateId": "ocr_6",
+      "menuIndex": 6,
+      "currency": "CNY",
+      "servingMode": "draught",
+      "displayName": "战雾 Haze War",
+      "brewery": "Brasserie Du Bas",
+      "style": "American IPA",
+      "abv": 6.5,
+      "ibu": null,
+      "hops": [],
+      "worthScore": 50,
+      "fitScore": 50,
+      "riskFlags": [
+        "酒厂名称未独立核验",
+        "无评分数据",
+        "可能偏苦"
+      ],
+      "reason": "¥85 - 符合你要的IPA",
+      "evidence": [
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "6 顺流而下|加拿大 ABV:6.5% 300ml ¥85 战雾 美式IPA Haze War American IPA Brasserie Du Bas | CA"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单明示酒精度 6.5%（OCR 提取，以整合活动目录核对为准）"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单转录明示风格 American IPA（菜单转录观察，风格以公开来源核对为准）"
+        }
+      ],
+      "price": 85,
+      "volumeMl": 300,
+      "sourceRiskFlags": [
+        "酒厂名称未独立核验"
+      ],
+      "rating": null,
+      "ratingsCount": null,
+      "riskReasons": [
+        "酒厂名称未独立核验",
+        "无评分数据，无法判断质量",
+        "IBU 未知；该风格可能偏苦，不能保证低苦味"
+      ],
+      "untappdScore": null,
+      "untappdRatingCount": null
+    },
+    {
+      "candidateId": "ocr_7",
+      "menuIndex": 7,
+      "currency": "CNY",
+      "servingMode": "draught",
+      "displayName": "崩#0037 Demoliri#0037",
+      "brewery": "Messorem",
+      "style": "Hazy IPA",
+      "abv": 7,
+      "ibu": null,
+      "hops": [],
+      "worthScore": 50,
+      "fitScore": 55,
+      "riskFlags": [
+        "酒厂名称未独立核验",
+        "无评分数据",
+        "可能偏苦"
+      ],
+      "reason": "¥85 - 符合你要的IPA",
+      "evidence": [
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "7 拾穗者|加拿大 ABV:7.0% 300ml ¥85 崩#0037 浑浊IPA Demoliri#0037 Hazy IPA Messorem | CA"
+        },
+        {
+          "source": "agent_inference",
+          "confidence": 0.5,
+          "summary": "酒厂背景（非本款评分）：Messorem 库内 26 款均分 4.32；本款评分未知。"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单明示酒精度 7%（OCR 提取，以整合活动目录核对为准）"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单转录明示风格 Hazy IPA（菜单转录观察，风格以公开来源核对为准）"
+        }
+      ],
+      "price": 85,
+      "volumeMl": 300,
+      "breweryCountry": "Canada",
+      "sourceRiskFlags": [
+        "酒厂名称未独立核验"
+      ],
+      "rating": null,
+      "ratingsCount": null,
+      "riskReasons": [
+        "酒厂名称未独立核验",
+        "无评分数据，无法判断质量",
+        "IBU 未知；该风格可能偏苦，不能保证低苦味"
+      ],
+      "untappdScore": null,
+      "untappdRatingCount": null
+    },
+    {
+      "candidateId": "ocr_8",
+      "menuIndex": 8,
+      "currency": "CNY",
+      "servingMode": "draught",
+      "displayName": "破碎混沌 Broken chaos",
+      "brewery": "Re Ale Revival",
+      "style": "Double Hazy IPA",
+      "abv": 9.1,
+      "ibu": null,
+      "hops": [],
+      "worthScore": 45,
+      "fitScore": 55,
+      "riskFlags": [
+        "酒厂名称未独立核验",
+        "无评分数据",
+        "较高酒精度",
+        "可能偏苦"
+      ],
+      "reason": "¥110 - 符合你要的IPA",
+      "evidence": [
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "8 艾尔复兴|美国 ABV:9.1% 300ml ¥110 破碎混沌 双倍浑浊IPA Broken chaos Double Hazy IPA Re Ale Revival | US"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单明示酒精度 9.1%（OCR 提取，以整合活动目录核对为准）"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单转录明示风格 Double Hazy IPA（菜单转录观察，风格以公开来源核对为准）"
+        }
+      ],
+      "price": 110,
+      "volumeMl": 300,
+      "sourceRiskFlags": [
+        "酒厂名称未独立核验"
+      ],
+      "rating": null,
+      "ratingsCount": null,
+      "riskReasons": [
+        "酒厂名称未独立核验",
+        "无评分数据，无法判断质量",
+        "酒精度9.1%，略高",
+        "IBU 未知；该风格可能偏苦，不能保证低苦味"
+      ],
+      "untappdScore": null,
+      "untappdRatingCount": null
+    },
+    {
+      "candidateId": "ocr_9",
+      "menuIndex": 9,
+      "currency": "CNY",
+      "servingMode": "draught",
+      "displayName": "星蚀 A Dark",
+      "brewery": "Radiant",
+      "style": "Black IPA",
+      "abv": 7.1,
+      "ibu": null,
+      "hops": [],
+      "worthScore": 50,
+      "fitScore": 50,
+      "riskFlags": [
+        "酒厂名称未独立核验",
+        "无评分数据",
+        "可能偏苦"
+      ],
+      "reason": "¥70 - 符合你要的IPA",
+      "evidence": [
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "9 辉光|美国 ABV:7.1% 300ml ¥70 星蚀 黑IPA(GABF两年铜奖) A Dark Black IPA Radiant | US"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单明示酒精度 7.1%（OCR 提取，以整合活动目录核对为准）"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单转录明示风格 Black IPA（菜单转录观察，风格以公开来源核对为准）"
+        }
+      ],
+      "price": 70,
+      "volumeMl": 300,
+      "sourceRiskFlags": [
+        "酒厂名称未独立核验"
+      ],
+      "rating": null,
+      "ratingsCount": null,
+      "riskReasons": [
+        "酒厂名称未独立核验",
+        "无评分数据，无法判断质量",
+        "IBU 未知；该风格可能偏苦，不能保证低苦味"
+      ],
+      "untappdScore": null,
+      "untappdRatingCount": null
+    },
+    {
+      "candidateId": "ocr_10",
+      "menuIndex": 11,
+      "currency": "CNY",
+      "servingMode": "draught",
+      "displayName": "烈日下的粉碎机 Sunsmasher 2026",
+      "brewery": "Holy Goat Brewing",
+      "style": "Sour - Fruited",
+      "abv": 5.8,
+      "ibu": null,
+      "hops": [],
+      "worthScore": 50,
+      "fitScore": 50,
+      "riskFlags": [
+        "酒厂名称未独立核验",
+        "公开补充资料不含可用评分，继承的旧评分/ID/链接已清除",
+        "无评分数据",
+        "不符合要求的风格：IPA"
+      ],
+      "reason": "¥90",
+      "evidence": [
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "11 圣山羊|美国 ABV:5.8% 300ml ¥90 烈日下的粉碎机 野菌艾尔 Sunsmasher 2026 Wild Ale Holy Goat | US"
+        },
+        {
+          "source": "agent_inference",
+          "confidence": 0.5,
+          "summary": "酒厂背景（非本款评分）：Holy Goat Brewing 库内 84 款均分 3.88；本款评分未知。"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单明示酒精度 5.8%（OCR 提取，以整合活动目录核对为准）"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单转录明示风格 Wild Ale（菜单转录观察，风格以公开来源核对为准）"
+        },
+        {
+          "source": "social_web",
+          "confidence": 0.6,
+          "summary": "公开资料补充 [menu_id:elnido-2026-11] [menu_supplement:elnido-2026-11-17] [identity_status:confirmed]：2026-11-19 菜单转录行 #17 Holy Goat Brewing / Sunsmasher 2026；中文酒名：烈日下的粉碎机；中文简介（公开资料意译）：Holy Goat 的 Brett 发酵金色酸啤，整颗英国杏；菠萝、核果、柑橘；公开描述。；公开规范风格：Sour - Fruited；公开规范 ABV 5.8%；资料标记：menu_style_wild_ale_vs_source_sour_fruited；公开来源：https://untappd.com/b/holy-goat-brewing-sunsmasher-2026/6615436（community，web_index_or_cache，2026-11-15 核对）；适用范围：以上为 2026-11-19 El Nido 菜单转录快照配套的公开网页/索引资料（2026-11-15 核对），非 Untappd 评分归属、非现场核验，不代表实时库存或当前菜单；快照价格仅属于该菜单转录，不注入其他菜单。；本补充不含可用评分；该行继承的旧评分、Untappd ID 与链接均已清除，未经独立核验不得重建。"
+        }
+      ],
+      "price": 90,
+      "volumeMl": 300,
+      "breweryCountry": "Scotland",
+      "sourceRiskFlags": [
+        "酒厂名称未独立核验",
+        "公开补充资料不含可用评分，继承的旧评分/ID/链接已清除"
+      ],
+      "rating": null,
+      "ratingsCount": null,
+      "riskReasons": [
+        "酒厂名称未独立核验",
+        "公开补充资料不含可用评分，继承的旧评分/ID/链接已清除",
+        "无评分数据，无法判断质量"
+      ],
+      "untappdScore": null,
+      "untappdRatingCount": null
+    },
+    {
+      "candidateId": "ocr_11",
+      "menuIndex": 12,
+      "currency": "CNY",
+      "servingMode": "draught",
+      "displayName": "尤尔朗姆 Yule Aged in Rum Barrels",
+      "brewery": "To Øl",
+      "style": "Imperial Sweet Stout",
+      "abv": 15,
+      "ibu": null,
+      "hops": [],
+      "worthScore": 35,
+      "fitScore": 35,
+      "riskFlags": [
+        "酒厂名称未独立核验",
+        "无评分数据",
+        "极高酒精度",
+        "可能偏苦",
+        "不符合要求的风格：IPA"
+      ],
+      "reason": "¥110",
+      "evidence": [
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "12 圆乐|丹麦 ABV:15.0% 300ml ¥110 尤尔朗姆 帝国牛奶世涛(过朗姆桶) Yule Aged in Rum Barrels Imperial Sweet Stout To Øl | DK"
+        },
+        {
+          "source": "agent_inference",
+          "confidence": 0.5,
+          "summary": "酒厂背景（非本款评分）：To Øl 库内 12 款均分 4.23；本款评分未知。"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单明示酒精度 15%（OCR 提取，以整合活动目录核对为准）"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单转录明示风格 Imperial Sweet Stout（菜单转录观察，风格以公开来源核对为准）"
+        }
+      ],
+      "price": 110,
+      "volumeMl": 300,
+      "breweryCountry": "Denmark",
+      "sourceRiskFlags": [
+        "酒厂名称未独立核验"
+      ],
+      "rating": null,
+      "ratingsCount": null,
+      "riskReasons": [
+        "酒厂名称未独立核验",
+        "无评分数据，无法判断质量",
+        "酒精度15%，非常高，谨慎",
+        "IBU 未知；该风格可能偏苦，不能保证低苦味"
+      ],
+      "untappdScore": null,
+      "untappdRatingCount": null
+    },
+    {
+      "candidateId": "ocr_12",
+      "menuIndex": 13,
+      "currency": "CNY",
+      "servingMode": "draught",
+      "displayName": "红颜荔枝 Love Lychee",
+      "brewery": "CORAE",
+      "style": "Fruited Sour Ale",
+      "abv": 2.5,
+      "ibu": null,
+      "hops": [],
+      "worthScore": 50,
+      "fitScore": 50,
+      "riskFlags": [
+        "酒厂名称未独立核验",
+        "无评分数据",
+        "不符合要求的风格：IPA"
+      ],
+      "reason": "¥65",
+      "evidence": [
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "13 和弦|中国 ABV:2.5% 300ml ¥65 红颜荔枝 水果酸艾尔 Love Lychee Fruited Sour Ale CORAE | CN"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单明示酒精度 2.5%（OCR 提取，以整合活动目录核对为准）"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单转录明示风格 Fruited Sour Ale（菜单转录观察，风格以公开来源核对为准）"
+        }
+      ],
+      "price": 65,
+      "volumeMl": 300,
+      "sourceRiskFlags": [
+        "酒厂名称未独立核验"
+      ],
+      "rating": null,
+      "ratingsCount": null,
+      "riskReasons": [
+        "酒厂名称未独立核验",
+        "无评分数据，无法判断质量"
+      ],
+      "untappdScore": null,
+      "untappdRatingCount": null
+    },
+    {
+      "candidateId": "ocr_13",
+      "menuIndex": 14,
+      "currency": "CNY",
+      "servingMode": "draught",
+      "displayName": "幽灵草莓大爆炸 Ghost Berry Blast",
+      "brewery": "Long Live!",
+      "style": "Fruited Sour Ale",
+      "abv": 6,
+      "ibu": null,
+      "hops": [],
+      "worthScore": 50,
+      "fitScore": 50,
+      "riskFlags": [
+        "酒厂名称未独立核验",
+        "无评分数据",
+        "不符合要求的风格：IPA"
+      ],
+      "reason": "¥70",
+      "evidence": [
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "14 生命长河|美国 ABV:6.0% 300ml ¥70 幽灵草莓大爆炸 水果酸艾尔(蓝莓 覆盆子) Ghost Berry Blast Fruited Sour Ale Long Live! | US"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单明示酒精度 6%（OCR 提取，以整合活动目录核对为准）"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单转录明示风格 Fruited Sour Ale（菜单转录观察，风格以公开来源核对为准）"
+        }
+      ],
+      "price": 70,
+      "volumeMl": 300,
+      "sourceRiskFlags": [
+        "酒厂名称未独立核验"
+      ],
+      "rating": null,
+      "ratingsCount": null,
+      "riskReasons": [
+        "酒厂名称未独立核验",
+        "无评分数据，无法判断质量"
+      ],
+      "untappdScore": null,
+      "untappdRatingCount": null
+    },
+    {
+      "candidateId": "ocr_14",
+      "menuIndex": 15,
+      "currency": "CNY",
+      "servingMode": "draught",
+      "displayName": "带我飞 Beam me up",
+      "brewery": "On drop",
+      "style": "Pastry Sour Ale",
+      "abv": 5.8,
+      "ibu": null,
+      "hops": [],
+      "worthScore": 50,
+      "fitScore": 50,
+      "riskFlags": [
+        "酒厂名称未独立核验",
+        "无评分数据",
+        "不符合要求的风格：IPA"
+      ],
+      "reason": "¥90",
+      "evidence": [
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "15 一滴|澳大利亚 ABV:5.8% 300ml ¥90 带我飞 甜点酸艾尔(芒果 黑莓) Beam me up Pastry Sour Ale On drop | AU"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单明示酒精度 5.8%（OCR 提取，以整合活动目录核对为准）"
+        },
+        {
+          "source": "ocr",
+          "confidence": 0.9,
+          "summary": "菜单转录明示风格 Pastry Sour Ale（菜单转录观察，风格以公开来源核对为准）"
+        }
+      ],
+      "price": 90,
+      "volumeMl": 300,
+      "sourceRiskFlags": [
+        "酒厂名称未独立核验"
+      ],
+      "rating": null,
+      "ratingsCount": null,
+      "riskReasons": [
+        "酒厂名称未独立核验",
+        "无评分数据，无法判断质量"
+      ],
+      "untappdScore": null,
+      "untappdRatingCount": null
+    }
+  ]
+}

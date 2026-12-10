@@ -64,9 +64,17 @@
 4. **高 ABV/桶陈款**（#8 9.1%、#12 15%）仍用国家统一档位，可能低估原厂价。
 5. tips 统一 10%，El Nido 85 折是否仅外卖、杯子 15% 是否每杯仍缺 venue profile。
 
+## 实际 Web 验证（2026-12-10）
+
+- 同一张已审查菜单图，`/api/chat` 首轮：**14 款，11.189s**；返回 11 款 `confirmed`、1 `batch_unresolved`、1 `version_unresolved`、1 `unmatched`。
+- 同一 cookie 会话追问“按酒厂来说，哪个最划算？这个酒吧有85折，杯子再15%”：**21ms**，返回带覆盖行的原厂估算和逐款 Untappd 评分。
+- 证据：`web-live-origin-reply.json`（follow-up 回复与身份计数）；`untappd-fill-image2.sse` / `untappd-fill-origin2.sse` 留在本地 job 临时目录，不入库。
+- Feishu bot 已用本提交代码重启并建立长连接；本轮**没有**再次在飞书私聊发图实测，飞书侧沿用此前图片通道证据。
+
 ## 证据
 
 - `coverage.json`：逐款身份/评分/原厂映射（由离线回放生成）。
 - `current-menu-candidates.json`：脱敏 14 款候选，无图片字节。
-- `docs/test-results/2026-12-09-origin-benchmark/web-origin-reply.json`：新覆盖行/评分标记的回复证据。
+- `web-live-origin-reply.json`：真实 Web 追问回复。
+- `docs/test-results/2026-12-09-origin-benchmark/web-origin-reply.json`：新覆盖行/评分标记的离线回复证据。
 - `data/menus/elnido-2026-12.json`：本轮新增的 12 条 curated 档案（#10 复用 2026-11 档案，#13 未匹配故不入档）。

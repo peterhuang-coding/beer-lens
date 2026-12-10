@@ -6,10 +6,11 @@ database. The reply must keep the `【原厂 taproom 估算】不是实际报价
 ## Current coverage
 
 - **Actual exact beer quotes**: 0.
-- **Same-brewery actual taproom tier proxy**: 1 — RaR. The current RaR
-  The Labrartory BeerMenus PDF (updated 2026-12-07) has 8oz/16oz draft prices,
-  but Plunder Buddies is not on that tap list. The row is therefore RaR's
-  house/guest draft tier, not an exact beer quote.
+- **Same-brewery actual taproom tier proxy**: 2 rows — RaR Brewing's Plunder
+  Buddies and Broken Chaos. The current RaR The Labrartory BeerMenus PDF
+  (updated 2026-12-07) has 8oz/16oz draft prices, but neither beer is listed
+  on that tap list. The rows therefore use RaR's house/guest draft tier,
+  not exact beer quotes.
 - **Country/brewery estimates**: all other rows (US non-RaR, CA, UK, DK, AU,
   CN). The reply marks each row `[估算]`.
 - **Missing mapping**: 0 for the current 2026-12-08 menu after `On drop → AU`;

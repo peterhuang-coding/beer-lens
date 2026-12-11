@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "kind": "origin-taproom-estimate",
+  "scope": "Estimated origin taproom draft price tiers for Beer Lens menu comparisons. Only RaR's $8/$10 16oz tier is from a current actual taproom menu; every other country/brewery value is an explicit estimate, not a quote. Do not present an estimate as a sourced market price.",
+  "fx": {
+    "date": "2026-12-08",
+    "source": "Frankfurter/ECB",
+    "rates": {
+      "USD": 6.6735,
+      "CAD": 4.6791,
+      "DKK": 0.96845,
+      "AUD": 4.3899,
+      "GBP": 8.6694,
+      "CNY": 1
+    }
+  },
+  "tipRate": 0.1,
+  "actualBreweries": ["rar", "rar brewing"],
+  "actualTierNote": "RaR is the only current actual taproom tier in this file. The RaR PDF does not list Plunder Buddies, so its row is a same-brewery tier proxy, not an exact beer quote.",
+  "localDefaults": {
+    "memberDiscount": 0.85,
+    "cupDiscount": 0.15,
+    "note": "El Nido Beijing context from the user: member 85折 plus cup 15% per glass. Apply only when the request states the bar/member/cup context; otherwise no discount."
+  },
+  "countries": {
+    "US": {
+      "currency": "USD",
+      "form": "draft",
+      "volumeMl": 473,
+      "price": 8,
+      "tier": "estimate",
+      "basis": "16oz house draft tier. RaR's current BeerMenus taproom PDF (2026-12-07) has $8 house / $10 guest; Plunder Buddies is not on that list, so this is a same-brewery tier proxy, not an exact beer quote. Other US breweries are assumed at the same tier.",
+      "source": "https://www.beermenus.com/places/77334-the-labrartory/print_menus/11311.pdf",
+      "checkedAt": "2026-12-07"
+    },
+    "CA": {
+      "currency": "CAD",
+      "form": "draft",
+      "volumeMl": 473,
+      "price": 8,
+      "tier": "estimate",
+      "basis": "Assumed 16oz Canadian taproom draft tier. No current public taproom menu with prices was found for Wills / Brasserie Du Bas / Messorem.",
+      "source": "estimate",
+      "checkedAt": "2026-12-08"
+    },
+    "UK": {
+      "currency": "GBP",
+      "form": "draft",
+      "volumeMl": 473,
+      "price": 5,
+      "tier": "estimate",
+      "basis": "Assumed 16oz UK/Scotland taproom draft tier for Holy Goat. The menu says US, but the Untappd venue is Dundee, Scotland; use Scotland only as an estimate.",
+      "source": "estimate",
+      "checkedAt": "2026-12-08"
+    },
+    "DK": {
+      "currency": "DKK",
+      "form": "draft",
+      "volumeMl": 400,
+      "price": 60,
+      "tier": "estimate",
+      "basis": "Assumed 400ml Danish taproom draft tier for To Øl.",
+      "source": "estimate",
+      "checkedAt": "2026-12-08"
+    },
+    "AU": {
+      "currency": "AUD",
+      "form": "draft",
+      "volumeMl": 473,
+      "price": 12,
+      "tier": "estimate",
+      "basis": "Assumed 16oz Australian taproom draft tier for Drop Lab.",
+      "source": "estimate",
+      "checkedAt": "2026-12-08"
+    },
+    "CN": {
+      "currency": "CNY",
+      "form": "draft",
+      "volumeMl": 300,
+      "price": 45,
+      "tier": "estimate",
+      "basis": "Assumed CNY 45/300ml China taproom tier for CORAE. Tip is applied by the same 10% rule even though Chinese bars may not use US tipping.",
+      "source": "estimate",
+      "checkedAt": "2026-12-08"
+    }
+  },
+  "breweries": {
+    "everywhere": "US",
+    "rar": "US",
+    "rar brewing": "US",
+    "re ale revival": "US",
+    "radiant": "US",
+    "radiant beer co": "US",
+    "long live": "US",
+    "long live beerworks": "US",
+    "brasserie du bas": "CA",
+    "brasserie du bas canada": "CA",
+    "wills": "CA",
+    "messorem": "CA",
+    "holy goat": "UK",
+    "holy goat brewing": "UK",
+    "to ol": "DK",
+    "to øl": "DK",
+    "to øl ": "DK",
+    "corae": "CN",
+    "drop lab": "AU",
+    "on drop": "AU",
+    "one drop": "AU",
+    "one drop brewing co": "AU"
+  },
+  "notes": [
+    "All origin values add the configured 10% tip before FX conversion.",
+    "Local values apply the configured member/cup discounts only when the user states that context.",
+    "A ratio below 1 means the estimated local price is below the estimated origin price; it is still an estimate.",
+    "No country/brewery match means no comparison; never substitute a nearby country or another beer."
+  ]
+}

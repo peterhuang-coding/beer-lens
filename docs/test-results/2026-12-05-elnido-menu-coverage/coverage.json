@@ -1,0 +1,147 @@
+{
+  "evidenceLayer": "field transcription of the 2026-12-05 El Nido image; current production runLocalMenuKnowledge; zero model/network; queue writes disabled",
+  "rawImageStored": false,
+  "note": "Image contains a Wi-Fi password card; it was not stored or sent externally.",
+  "beerRows": 14,
+  "confirmed": 1,
+  "knownUnresolved": 1,
+  "noRecord": 12,
+  "dbHits": 0,
+  "nonAlcoholCards": [
+    "山楂气泡水",
+    "无醇西打",
+    "热红酒"
+  ],
+  "packageOffer": "IPA 品鉴套餐（任选 4 款 IPA，200ml x4）",
+  "rows": [
+    {
+      "menuIndex": 1,
+      "displayName": "逐浪 rhythm seekers",
+      "brewery": "everywhere",
+      "identity": "unmatched",
+      "rating": null,
+      "hops": null,
+      "untappdScore": null
+    },
+    {
+      "menuIndex": 2,
+      "displayName": "凌云 L'Aspiration",
+      "brewery": "Brasserie Du Bas",
+      "identity": "unmatched",
+      "rating": null,
+      "hops": null,
+      "untappdScore": null
+    },
+    {
+      "menuIndex": 3,
+      "displayName": "本原皮尔森 Wills pils",
+      "brewery": "Wills",
+      "identity": "unmatched",
+      "rating": null,
+      "hops": null,
+      "untappdScore": null
+    },
+    {
+      "menuIndex": 4,
+      "displayName": "摸金校尉 Plunder Buddies",
+      "brewery": "RaR",
+      "identity": "unmatched",
+      "rating": null,
+      "hops": null,
+      "untappdScore": null
+    },
+    {
+      "menuIndex": 5,
+      "displayName": "街区IPA IPA De Quartier",
+      "brewery": "Wills",
+      "identity": "unmatched",
+      "rating": null,
+      "hops": null,
+      "untappdScore": null
+    },
+    {
+      "menuIndex": 6,
+      "displayName": "战雾 Haze War",
+      "brewery": "Brasserie Du Bas",
+      "identity": "unmatched",
+      "rating": null,
+      "hops": null,
+      "untappdScore": null
+    },
+    {
+      "menuIndex": 7,
+      "displayName": "崩#0037 Demolition#0037",
+      "brewery": "Messorem",
+      "identity": "unmatched",
+      "rating": null,
+      "hops": null,
+      "untappdScore": null
+    },
+    {
+      "menuIndex": 8,
+      "displayName": "随性一笔 Loose Strokes",
+      "brewery": "RaR",
+      "identity": "unmatched",
+      "rating": null,
+      "hops": null,
+      "untappdScore": null
+    },
+    {
+      "menuIndex": 9,
+      "displayName": "星蚀 A Dark in the Light",
+      "brewery": "RADIANT",
+      "identity": "unmatched",
+      "rating": null,
+      "hops": null,
+      "untappdScore": null
+    },
+    {
+      "menuIndex": 11,
+      "displayName": "烈日下的粉碎机 Sunsmasher 2026",
+      "brewery": "Holy Goat Brewing",
+      "identity": "confirmed",
+      "rating": {
+        "score": 3.99134,
+        "count": 808
+      },
+      "hops": null,
+      "untappdScore": null
+    },
+    {
+      "menuIndex": 12,
+      "displayName": "尤尔朗姆 Yule Aged in Rum Barrels",
+      "brewery": "To Øl",
+      "identity": "unmatched",
+      "rating": null,
+      "hops": null,
+      "untappdScore": null
+    },
+    {
+      "menuIndex": 13,
+      "displayName": "红酸荔枝 Love Lychee",
+      "brewery": "CORAL",
+      "identity": "unmatched",
+      "rating": null,
+      "hops": null,
+      "untappdScore": null
+    },
+    {
+      "menuIndex": 14,
+      "displayName": "幽灵草莓大爆炸 Ghost Berry Blast",
+      "brewery": "Long Live",
+      "identity": "unmatched",
+      "rating": null,
+      "hops": null,
+      "untappdScore": null
+    },
+    {
+      "menuIndex": 15,
+      "displayName": "带我飞 See Me Fly",
+      "brewery": "Drop Lab",
+      "identity": "unmatched",
+      "rating": null,
+      "hops": null,
+      "untappdScore": null
+    }
+  ]
+}

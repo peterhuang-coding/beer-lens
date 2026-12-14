@@ -696,7 +696,9 @@ function applyGrounding(candidate: BeerCandidate, entry: MenuSupplementEntry): B
       out.pricePerMl = null;
     }
   }
-  addFlag(RISK_SUPPLEMENT_NO_RATING);
+  // A matched row with a curated, dated Untappd snapshot does have a usable
+  // rating. Only rows without one carry the "no rating" caveat.
+  if (!entry.rating) addFlag(RISK_SUPPLEMENT_NO_RATING);
 
   out.evidence.push(buildEvidence(entry, { abvConflict, roundingNote }));
   return out;

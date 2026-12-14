@@ -50,6 +50,10 @@ export type OriginRow = {
   untappdRated: boolean;
   untappdScore: number | null;
   untappdCount: number | null;
+  sensorySourced: boolean;
+  hopsSourced: boolean;
+  ingredientsSourced: boolean;
+  processSourced: boolean;
   basis: string;
 };
 
@@ -66,6 +70,10 @@ export type OriginComparison = {
     untappdUnresolved: number;
     untappdRated: number;
     untappdMissing: number;
+    sensory: number;
+    hops: number;
+    ingredients: number;
+    process: number;
     fxDate: string;
     fxAgeDays: number;
   };
@@ -197,6 +205,10 @@ export function buildOriginComparison(
       dossier?: {
         identity?: { identityStatus?: string };
         rating?: { value?: { score?: unknown; count?: unknown } };
+        sensory?: unknown;
+        hops?: unknown;
+        ingredients?: unknown;
+        process?: unknown;
       };
     }).dossier;
     const untappdIdentity = (["confirmed", "version_unresolved", "batch_unresolved", "unmatched"].includes(dossier?.identity?.identityStatus ?? "")
@@ -217,6 +229,10 @@ export function buildOriginComparison(
       untappdRated: untappdScore !== null,
       untappdScore,
       untappdCount,
+      sensorySourced: Boolean(dossier?.sensory),
+      hopsSourced: Boolean(dossier?.hops),
+      ingredientsSourced: Boolean(dossier?.ingredients),
+      processSourced: Boolean(dossier?.process),
       basis: spec.basis,
     });
   }
@@ -232,6 +248,10 @@ export function buildOriginComparison(
       row.untappdIdentity === "version_unresolved" || row.untappdIdentity === "batch_unresolved").length,
     untappdRated: compared.filter(row => row.untappdRated).length,
     untappdMissing: compared.filter(row => row.untappdIdentity === "unmatched").length,
+    sensory: compared.filter(row => row.sensorySourced).length,
+    hops: compared.filter(row => row.hopsSourced).length,
+    ingredients: compared.filter(row => row.ingredientsSourced).length,
+    process: compared.filter(row => row.processSourced).length,
     fxDate: data.fx.date,
     fxAgeDays,
   };
@@ -303,6 +323,7 @@ export function buildOriginComparison(
     reply: [
       `【原厂 taproom 估算】不是实际报价。原厂价=国家/酒厂 draft 档位 + ${Math.round(data.tipRate * 100)}% tips，汇率 ${data.fx.date}（${data.fx.source}）；本地价=菜单价×${Number(discounts.multiplier.toFixed(4))}（${discounts.label}）。`,
       `覆盖：原厂档位 实际精确 ${coverage.actual} / 同厂实际档位代理 ${coverage.tierProxy} / 估算 ${coverage.estimate} / 无映射 ${coverage.missing}；Untappd 款级 已确认 ${coverage.untappdConfirmed} / 版本或批次未决 ${coverage.untappdUnresolved} / 未匹配 ${coverage.untappdMissing} / 有评分 ${coverage.untappdRated}；汇率龄 ${coverage.fxAgeDays} 天${coverage.fxAgeDays > 14 ? "（已超过14天，请刷新）" : ""}。`,
+      `款级知识：感官 ${coverage.sensory} / 酒花 ${coverage.hops} / 配料 ${coverage.ingredients} / 工艺 ${coverage.process}（共 ${compared.length} 款，未列出的款不猜配方）。`,
       ...table,
       "",
       `绝对最低（本地每100ml）：${lowestLocal.map(row => `#${row.candidate.menuIndex || "?"} ${row.candidate.displayName} ${money(row.localUnit)}`).join("；")}。`,

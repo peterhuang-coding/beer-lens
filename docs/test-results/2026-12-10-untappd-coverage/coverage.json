@@ -8,6 +8,10 @@
     "untappdBatchUnresolved": 1,
     "untappdUnmatched": 1,
     "untappdRated": 11,
+    "sensorySourced": 6,
+    "hopsSourced": 5,
+    "ingredientsSourced": 1,
+    "processSourced": 6,
     "originMapped": 14,
     "originActual": 0,
     "originActualProxy": 2,
@@ -23,8 +27,12 @@
     "untappdUnresolved": 2,
     "untappdRated": 11,
     "untappdMissing": 1,
+    "sensory": 6,
+    "hops": 5,
+    "ingredients": 1,
+    "process": 6,
     "fxDate": "2026-12-08",
-    "fxAgeDays": 1
+    "fxAgeDays": 6
   },
   "rows": [
     {
@@ -41,6 +49,10 @@
         "count": 404
       },
       "ratingUrl": "https://untappd.com/b/everywhere-rhythm-seekers/6349372",
+      "sensory": false,
+      "hops": false,
+      "ingredients": false,
+      "process": true,
       "originCountry": "US",
       "originTier": "estimate",
       "untappdMarker": "confirmed"
@@ -59,6 +71,10 @@
         "count": 1472
       },
       "ratingUrl": "https://untappd.com/b/brasserie-du-bas-canada-l-aspiration/2732639",
+      "sensory": false,
+      "hops": false,
+      "ingredients": false,
+      "process": false,
       "originCountry": "CA",
       "originTier": "estimate",
       "untappdMarker": "confirmed"
@@ -77,6 +93,10 @@
         "count": 645
       },
       "ratingUrl": "https://untappd.com/b/wills-tropicalia/6646782",
+      "sensory": true,
+      "hops": false,
+      "ingredients": false,
+      "process": false,
       "originCountry": "CA",
       "originTier": "estimate",
       "untappdMarker": "confirmed"
@@ -95,6 +115,10 @@
         "count": 716
       },
       "ratingUrl": "https://untappd.com/b/rar-brewing-plunder-buddies/6755193",
+      "sensory": true,
+      "hops": true,
+      "ingredients": false,
+      "process": true,
       "originCountry": "US",
       "originTier": "actual-tier-proxy",
       "untappdMarker": "confirmed"
@@ -113,6 +137,10 @@
         "count": 1047
       },
       "ratingUrl": "https://untappd.com/b/wills-wills-x-vices-et-versa-x-la-courtepointe-ipa-de-quartier/6267389",
+      "sensory": false,
+      "hops": false,
+      "ingredients": false,
+      "process": true,
       "originCountry": "CA",
       "originTier": "estimate",
       "untappdMarker": "confirmed"
@@ -131,6 +159,10 @@
         "count": 1229
       },
       "ratingUrl": "https://untappd.com/b/brasserie-du-bas-canada-haze-war/5348069",
+      "sensory": false,
+      "hops": true,
+      "ingredients": false,
+      "process": false,
       "originCountry": "CA",
       "originTier": "estimate",
       "untappdMarker": "confirmed"
@@ -149,6 +181,10 @@
         "count": 530
       },
       "ratingUrl": "https://untappd.com/b/messorem-demoliri-0037/6828598",
+      "sensory": false,
+      "hops": true,
+      "ingredients": false,
+      "process": true,
       "originCountry": "CA",
       "originTier": "estimate",
       "untappdMarker": "confirmed"
@@ -167,6 +203,10 @@
         "count": 393
       },
       "ratingUrl": "https://untappd.com/b/rar-brewing-broken-chaos/6790108",
+      "sensory": true,
+      "hops": true,
+      "ingredients": false,
+      "process": true,
       "originCountry": "US",
       "originTier": "actual-tier-proxy",
       "untappdMarker": "confirmed"
@@ -185,6 +225,10 @@
         "count": 573
       },
       "ratingUrl": "https://untappd.com/b/radiant-beer-co-a-dark-in-the-light/5626238",
+      "sensory": true,
+      "hops": true,
+      "ingredients": false,
+      "process": false,
       "originCountry": "US",
       "originTier": "estimate",
       "untappdMarker": "confirmed"
@@ -203,6 +247,10 @@
         "count": 818
       },
       "ratingUrl": "https://untappd.com/b/holy-goat-brewing-sunsmasher-2026/6615436",
+      "sensory": true,
+      "hops": false,
+      "ingredients": true,
+      "process": false,
       "originCountry": "UK",
       "originTier": "estimate",
       "untappdMarker": "confirmed"
@@ -218,6 +266,10 @@
       "canonicalName": null,
       "rating": null,
       "ratingUrl": null,
+      "sensory": false,
+      "hops": false,
+      "ingredients": false,
+      "process": false,
       "originCountry": "DK",
       "originTier": "estimate",
       "untappdMarker": "batch_unresolved"
@@ -233,6 +285,10 @@
       "canonicalName": null,
       "rating": null,
       "ratingUrl": null,
+      "sensory": false,
+      "hops": false,
+      "ingredients": false,
+      "process": false,
       "originCountry": "CN",
       "originTier": "estimate",
       "untappdMarker": "unmatched"
@@ -248,6 +304,10 @@
       "canonicalName": null,
       "rating": null,
       "ratingUrl": null,
+      "sensory": false,
+      "hops": false,
+      "ingredients": false,
+      "process": false,
       "originCountry": "US",
       "originTier": "estimate",
       "untappdMarker": "version_unresolved"
@@ -266,6 +326,10 @@
         "count": 196
       },
       "ratingUrl": "https://untappd.com/b/one-drop-brewing-co-beam-me-up/6775692",
+      "sensory": true,
+      "hops": false,
+      "ingredients": false,
+      "process": true,
       "originCountry": "AU",
       "originTier": "estimate",
       "untappdMarker": "confirmed"

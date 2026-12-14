@@ -156,6 +156,9 @@ export function keywordRoute(
     ['tasting_feedback',/^(?!.*(?:推荐|哪款|哪个|多少|几分|如何|怎么|是什么|为什么|意思|区别|定义|超过|高于|低于|以上|以下)).*\d+(?:\.\d+)?\s*分/],
     ['beer_knowledge',/(?:啤酒|精酿|IPA|世涛).*(?:能否陈年|怎么保存|如何保存)/i],
     ['menu_recommend',/^(?:推荐|帮我推荐).*评分|(?:哪款|哪个)评分.*(?:超|高|低|以上|以下)/],
+    // Sourced beer knowledge on the active menu ("哪款酒花最香", "用了什么
+    // 酒花/原料"). Selection/purchase verbs stay on the recommendation path.
+    ['beer_knowledge',/^(?!.*(?:推荐|帮我选|选哪款|买哪款|预算|多少钱|价格|最便宜|性价比|单位价|换一|再来|哪款.*(?:最适合|适合我|好喝|值得|划算|便宜|贵))).*(?:酒花|啤酒花|\bhops?\b|经典款|经典地位|是经典|旗舰|评分|untappd|产地|原产|哪个国家|哪国产|原料|配料|工艺)/i],
     ['label_check',/这瓶|这罐|酒标|罐装.*检查|识别这是什么|^这是哪款/],
     ['unclear',/^(?:随便吧|说说看吧)[。！？!?\s]*$/],
     ['follow_up_filter',/^(?:哪个最受欢迎|哪个酒精度最高|酒精度高不高)[。！？!?\s]*$/],

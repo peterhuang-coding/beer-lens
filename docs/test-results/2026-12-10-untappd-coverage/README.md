@@ -45,7 +45,9 @@
 
 原厂表头新增：
 
-`覆盖：原厂档位 实际精确 0 / 同厂实际档位代理 2 / 估算 12 / 无映射 0；Untappd 款级 已确认 11 / 版本或批次未决 2 / 未匹配 1 / 有评分 11；汇率龄 1 天。`
+`覆盖：原厂档位 实际精确 0 / 同厂实际档位代理 2 / 估算 12 / 无映射 0；Untappd 款级 已确认 11 / 版本或批次未决 2 / 未匹配 1 / 有评分 11；汇率龄 6 天。`
+
+`款级知识：感官 6 / 酒花 5 / 配料 1 / 工艺 6（共 14 款，未列出的款不猜配方）。`
 
 逐行追加：
 
@@ -56,6 +58,21 @@
 
 这样不会把“有原厂估算表”误读成“每款都有 Untappd 数据”，也不会把未决/未匹配款说成已确认。
 
+## 款级知识（本轮新增）
+
+从 11 款已确认 Untappd 酒款页提取酒厂描述，并把原文摘录、中文意译和来源 URL 写入档案。覆盖：
+
+- **感官 6/14**：Tropicalia、Plunder Buddies、Broken Chaos、A Dark、Beam Me Up、Sunsmasher 2026。
+- **酒花 5/14**：Plunder（Citra / Citra Lupocore / Simcoe / Strata / Krush）、Haze War（Krush）、Demoliri（Paradisi / Superdelic / Citra / Motueka）、Broken Chaos（Citra / Freestyle Nelson / Motueka Hyperboost / Freestyle Motueka / Freestyle Nectaron）、A Dark（Strata / Nelson / Citra / Simcoe）。
+- **配料 1/14**：Sunsmasher 2026（英国杏）。
+- **工艺 6/14**：Rhythm Seekers（与 Schilling 合酿）、Plunder、IPA De Quartier、Demoliri、Broken Chaos、Beam Me Up。
+- **奖誉 1/14**：A Dark 为 2024 GABF Bronze Medal Winner。
+
+边界：
+- 这些是 Untappd 酒款页描述，不代表现场酒单或实时配方；未写酒花的款不补猜。
+- A Dark 的 2024 酒厂描述写 6.8% ABV，当前 Untappd 索引与菜单均为 7.1%；保留 7.1 为当前值，并把这一历史描述差异记入 issues。
+- 评分/酒花/感官只在 `dossier` 中作为款级 claim；没有来源的款仍然只给风格通性。
+
 ## 仍未完成
 
 1. **actual taproom 精确价仍为 0**：Untappd venue 菜单可给杯型但无价格；RaR 的 BeerMenus PDF 只覆盖同厂档位，且未列 Plunder/Broken Chaos 本款。
@@ -64,17 +81,19 @@
 4. **高 ABV/桶陈款**（#8 9.1%、#12 15%）仍用国家统一档位，可能低估原厂价。
 5. tips 统一 10%，El Nido 85 折是否仅外卖、杯子 15% 是否每杯仍缺 venue profile。
 
-## 实际 Web 验证（2026-12-10）
+## 实际 Web 验证（2026-12-15）
 
-- 同一张已审查菜单图，`/api/chat` 首轮：**14 款，11.189s**；返回 11 款 `confirmed`、1 `batch_unresolved`、1 `version_unresolved`、1 `unmatched`。
-- 同一 cookie 会话追问“按酒厂来说，哪个最划算？这个酒吧有85折，杯子再15%”：**21ms**，返回带覆盖行的原厂估算和逐款 Untappd 评分。
-- 证据：`web-live-origin-reply.json`（follow-up 回复与身份计数）；`untappd-fill-image2.sse` / `untappd-fill-origin2.sse` 留在本地 job 临时目录，不入库。
-- Feishu bot 已用本提交代码重启并建立长连接；本轮**没有**再次在飞书私聊发图实测，飞书侧沿用此前图片通道证据。
+- 同一张已审查菜单图，`/api/chat` 首轮：**14 款，12.197s**；返回 11 款 `confirmed`、1 `batch_unresolved`、1 `version_unresolved`、1 `unmatched`；候选顶层 `rating` 已从 dossier 传播（如 #4 3.91/716）。
+- 同一 cookie 会话追问“按酒厂来说，哪个最划算？这个酒吧有85折，杯子再15%”：**12ms**，返回原厂覆盖行 + 款级知识覆盖行 + 逐款 Untappd 评分。
+- 同一会话追问“哪款酒花最香？具体用了什么酒花？”：路由到 **beer_knowledge**，**3.593s**；只列有来源的 #4/#6/#7/#8 酒花，并明确说“香气强度是主观感受、没有横向实测”，不替无酒花来源的款补猜。
+- 证据：`web-live-origin-reply.json`、`web-live-knowledge-reply.json`；SSE 原文留在本地 job 临时目录，不入库。
+- Feishu bot 已用新代码重启并建立长连接；本轮**没有**再次在飞书私聊发图实测，飞书侧沿用此前图片通道证据。
 
 ## 证据
 
 - `coverage.json`：逐款身份/评分/原厂映射（由离线回放生成）。
 - `current-menu-candidates.json`：脱敏 14 款候选，无图片字节。
-- `web-live-origin-reply.json`：真实 Web 追问回复。
+- `web-live-origin-reply.json`：真实 Web 原厂追问回复。
+- `web-live-knowledge-reply.json`：真实 Web 酒花知识追问回复。
 - `docs/test-results/2026-12-09-origin-benchmark/web-origin-reply.json`：新覆盖行/评分标记的离线回复证据。
 - `data/menus/elnido-2026-12.json`：本轮新增的 12 条 curated 档案（#10 复用 2026-11 档案，#13 未匹配故不入档）。

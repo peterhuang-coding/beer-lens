@@ -50,6 +50,9 @@ test('origin comparison applies member 85折 + cup 15% and per-100ml origin esti
   assert.equal(result.coverage.untappdConfirmed, 0);
   assert.equal(result.coverage.untappdUnresolved, 0);
   assert.equal(result.coverage.untappdMissing, 3);
+  assert.equal(result.coverage.sensory, 0);
+  assert.equal(result.coverage.hops, 0);
+  assert.match(result.reply, /款级知识：感官 0/);
   assert.match(result.reply, /按酒厂/);
   assert.match(result.reply, /绝对最低/);
   assert.equal(result.coverage.tierProxy, 1);

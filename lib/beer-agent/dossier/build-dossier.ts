@@ -323,8 +323,24 @@ export function attachBeerDossiers(
   candidates: BeerCandidate[],
   entries: MenuSupplementEntry[] = [],
 ): BeerCandidate[] {
-  return candidates.map(candidate => ({
-    ...candidate,
-    dossier: buildBeerDossier(candidate, entries),
-  }));
+  return candidates.map(candidate => {
+    const dossier = buildBeerDossier(candidate, entries);
+    // A curated, dated dossier rating is the canonical rating claim. Propagate
+    // it to the legacy candidate fields so downstream scoring, memory, and
+    // follow-up turns see the same value instead of saying "no rating".
+    const rating = dossier.rating?.value;
+    const ratingFields = rating
+      ? {
+          untappdScore: rating.score,
+          untappdRatingCount: rating.count,
+          untappdUrl: dossier.rating?.url ?? candidate.untappdUrl,
+          ratingCheckedAt: dossier.rating?.checkedAt ?? candidate.ratingCheckedAt,
+        }
+      : {};
+    return {
+      ...candidate,
+      ...ratingFields,
+      dossier,
+    };
+  });
 }

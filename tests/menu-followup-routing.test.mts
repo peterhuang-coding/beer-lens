@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { parseMenuInput } from "../lib/beer-agent/recommendation/menu-input.ts";
 import { knowledgeFollowUpIntent } from "../lib/agent/skill-routing.ts";
+import "../lib/harness/skill-registry.ts";
+import { keywordRoute } from "../lib/harness/router-rules.ts";
 import { formatImageCoverageNote } from "../lib/beer-agent/menu-coverage.ts";
 
 test("budget constraint prose is a follow-up request, not a one-row menu", () => {
@@ -34,6 +36,13 @@ test("knowledge words route to sourced knowledge only on an active menu", () => 
   assert.equal(knowledgeFollowUpIntent("第7款评分多少？", true), true);
   assert.equal(knowledgeFollowUpIntent("这单的酒产地在哪里？", true), true);
   assert.equal(knowledgeFollowUpIntent("哪款酒花最香？", false), false);
+});
+
+test("public router sends hop/knowledge questions to beer_knowledge, not another pick", () => {
+  assert.equal(keywordRoute("哪款酒花最香？具体用了什么酒花？", true)?.skill_id, "beer_knowledge");
+  assert.equal(keywordRoute("这单里用了什么酒花？", true)?.skill_id, "beer_knowledge");
+  assert.equal(keywordRoute("推荐一款酒花香的IPA", true)?.skill_id, "menu_recommend");
+  assert.equal(keywordRoute("换一款酒花轻一点的", true)?.skill_id, "follow_up_filter");
 });
 
 test("image coverage note surfaces reflective/cropped rows instead of claiming completeness", () => {

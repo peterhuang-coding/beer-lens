@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "scope": "elnido 2026-12-08 menu field replay; sanitized candidates (no image bytes)",
+  "scope": "elnido 2026-12-08 menu field replay; sanitized candidates (no image bytes; no derived scores/risk flags)",
   "candidates": [
     {
       "candidateId": "ocr_1",
@@ -13,14 +13,6 @@
       "abv": 5.2,
       "ibu": null,
       "hops": [],
-      "worthScore": 50,
-      "fitScore": 50,
-      "riskFlags": [
-        "酒厂名称未独立核验",
-        "无评分数据",
-        "不符合要求的风格：IPA"
-      ],
-      "reason": "¥85",
       "evidence": [
         {
           "source": "ocr",
@@ -46,17 +38,7 @@
       "price": 85,
       "volumeMl": 300,
       "breweryCountry": "United States",
-      "sourceRiskFlags": [
-        "酒厂名称未独立核验"
-      ],
-      "rating": null,
-      "ratingsCount": null,
-      "riskReasons": [
-        "酒厂名称未独立核验",
-        "无评分数据，无法判断质量"
-      ],
-      "untappdScore": null,
-      "untappdRatingCount": null
+      "riskFlags": []
     },
     {
       "candidateId": "ocr_2",
@@ -69,14 +51,6 @@
       "abv": 5,
       "ibu": null,
       "hops": [],
-      "worthScore": 50,
-      "fitScore": 50,
-      "riskFlags": [
-        "酒厂名称未独立核验",
-        "无评分数据",
-        "不符合要求的风格：IPA"
-      ],
-      "reason": "¥75",
       "evidence": [
         {
           "source": "ocr",
@@ -96,17 +70,7 @@
       ],
       "price": 75,
       "volumeMl": 300,
-      "sourceRiskFlags": [
-        "酒厂名称未独立核验"
-      ],
-      "rating": null,
-      "ratingsCount": null,
-      "riskReasons": [
-        "酒厂名称未独立核验",
-        "无评分数据，无法判断质量"
-      ],
-      "untappdScore": null,
-      "untappdRatingCount": null
+      "riskFlags": []
     },
     {
       "candidateId": "ocr_3",
@@ -119,14 +83,6 @@
       "abv": 6.5,
       "ibu": null,
       "hops": [],
-      "worthScore": 50,
-      "fitScore": 55,
-      "riskFlags": [
-        "酒厂名称未独立核验",
-        "无评分数据",
-        "可能偏苦"
-      ],
-      "reason": "¥85 - 符合你要的IPA",
       "evidence": [
         {
           "source": "ocr",
@@ -146,18 +102,7 @@
       ],
       "price": 85,
       "volumeMl": 300,
-      "sourceRiskFlags": [
-        "酒厂名称未独立核验"
-      ],
-      "rating": null,
-      "ratingsCount": null,
-      "riskReasons": [
-        "酒厂名称未独立核验",
-        "无评分数据，无法判断质量",
-        "IBU 未知；该风格可能偏苦，不能保证低苦味"
-      ],
-      "untappdScore": null,
-      "untappdRatingCount": null
+      "riskFlags": []
     },
     {
       "candidateId": "ocr_4",
@@ -170,14 +115,6 @@
       "abv": 7,
       "ibu": null,
       "hops": [],
-      "worthScore": 50,
-      "fitScore": 50,
-      "riskFlags": [
-        "酒厂名称未独立核验",
-        "无评分数据",
-        "可能偏苦"
-      ],
-      "reason": "¥65 - 符合你要的IPA",
       "evidence": [
         {
           "source": "ocr",
@@ -203,18 +140,7 @@
       "price": 65,
       "volumeMl": 300,
       "breweryCountry": "United States",
-      "sourceRiskFlags": [
-        "酒厂名称未独立核验"
-      ],
-      "rating": null,
-      "ratingsCount": null,
-      "riskReasons": [
-        "酒厂名称未独立核验",
-        "无评分数据，无法判断质量",
-        "IBU 未知；该风格可能偏苦，不能保证低苦味"
-      ],
-      "untappdScore": null,
-      "untappdRatingCount": null
+      "riskFlags": []
     },
     {
       "candidateId": "ocr_5",
@@ -227,14 +153,6 @@
       "abv": 6,
       "ibu": null,
       "hops": [],
-      "worthScore": 50,
-      "fitScore": 55,
-      "riskFlags": [
-        "酒厂名称未独立核验",
-        "无评分数据",
-        "可能偏苦"
-      ],
-      "reason": "¥85 - 符合你要的IPA",
       "evidence": [
         {
           "source": "ocr",
@@ -254,18 +172,7 @@
       ],
       "price": 85,
       "volumeMl": 300,
-      "sourceRiskFlags": [
-        "酒厂名称未独立核验"
-      ],
-      "rating": null,
-      "ratingsCount": null,
-      "riskReasons": [
-        "酒厂名称未独立核验",
-        "无评分数据，无法判断质量",
-        "IBU 未知；该风格可能偏苦，不能保证低苦味"
-      ],
-      "untappdScore": null,
-      "untappdRatingCount": null
+      "riskFlags": []
     },
     {
       "candidateId": "ocr_6",
@@ -278,14 +185,6 @@
       "abv": 6.5,
       "ibu": null,
       "hops": [],
-      "worthScore": 50,
-      "fitScore": 50,
-      "riskFlags": [
-        "酒厂名称未独立核验",
-        "无评分数据",
-        "可能偏苦"
-      ],
-      "reason": "¥85 - 符合你要的IPA",
       "evidence": [
         {
           "source": "ocr",
@@ -305,18 +204,7 @@
       ],
       "price": 85,
       "volumeMl": 300,
-      "sourceRiskFlags": [
-        "酒厂名称未独立核验"
-      ],
-      "rating": null,
-      "ratingsCount": null,
-      "riskReasons": [
-        "酒厂名称未独立核验",
-        "无评分数据，无法判断质量",
-        "IBU 未知；该风格可能偏苦，不能保证低苦味"
-      ],
-      "untappdScore": null,
-      "untappdRatingCount": null
+      "riskFlags": []
     },
     {
       "candidateId": "ocr_7",
@@ -329,14 +217,6 @@
       "abv": 7,
       "ibu": null,
       "hops": [],
-      "worthScore": 50,
-      "fitScore": 55,
-      "riskFlags": [
-        "酒厂名称未独立核验",
-        "无评分数据",
-        "可能偏苦"
-      ],
-      "reason": "¥85 - 符合你要的IPA",
       "evidence": [
         {
           "source": "ocr",
@@ -362,18 +242,7 @@
       "price": 85,
       "volumeMl": 300,
       "breweryCountry": "Canada",
-      "sourceRiskFlags": [
-        "酒厂名称未独立核验"
-      ],
-      "rating": null,
-      "ratingsCount": null,
-      "riskReasons": [
-        "酒厂名称未独立核验",
-        "无评分数据，无法判断质量",
-        "IBU 未知；该风格可能偏苦，不能保证低苦味"
-      ],
-      "untappdScore": null,
-      "untappdRatingCount": null
+      "riskFlags": []
     },
     {
       "candidateId": "ocr_8",
@@ -386,15 +255,6 @@
       "abv": 9.1,
       "ibu": null,
       "hops": [],
-      "worthScore": 45,
-      "fitScore": 55,
-      "riskFlags": [
-        "酒厂名称未独立核验",
-        "无评分数据",
-        "较高酒精度",
-        "可能偏苦"
-      ],
-      "reason": "¥110 - 符合你要的IPA",
       "evidence": [
         {
           "source": "ocr",
@@ -414,19 +274,7 @@
       ],
       "price": 110,
       "volumeMl": 300,
-      "sourceRiskFlags": [
-        "酒厂名称未独立核验"
-      ],
-      "rating": null,
-      "ratingsCount": null,
-      "riskReasons": [
-        "酒厂名称未独立核验",
-        "无评分数据，无法判断质量",
-        "酒精度9.1%，略高",
-        "IBU 未知；该风格可能偏苦，不能保证低苦味"
-      ],
-      "untappdScore": null,
-      "untappdRatingCount": null
+      "riskFlags": []
     },
     {
       "candidateId": "ocr_9",
@@ -439,14 +287,6 @@
       "abv": 7.1,
       "ibu": null,
       "hops": [],
-      "worthScore": 50,
-      "fitScore": 50,
-      "riskFlags": [
-        "酒厂名称未独立核验",
-        "无评分数据",
-        "可能偏苦"
-      ],
-      "reason": "¥70 - 符合你要的IPA",
       "evidence": [
         {
           "source": "ocr",
@@ -466,18 +306,7 @@
       ],
       "price": 70,
       "volumeMl": 300,
-      "sourceRiskFlags": [
-        "酒厂名称未独立核验"
-      ],
-      "rating": null,
-      "ratingsCount": null,
-      "riskReasons": [
-        "酒厂名称未独立核验",
-        "无评分数据，无法判断质量",
-        "IBU 未知；该风格可能偏苦，不能保证低苦味"
-      ],
-      "untappdScore": null,
-      "untappdRatingCount": null
+      "riskFlags": []
     },
     {
       "candidateId": "ocr_10",
@@ -490,15 +319,6 @@
       "abv": 5.8,
       "ibu": null,
       "hops": [],
-      "worthScore": 50,
-      "fitScore": 50,
-      "riskFlags": [
-        "酒厂名称未独立核验",
-        "公开补充资料不含可用评分，继承的旧评分/ID/链接已清除",
-        "无评分数据",
-        "不符合要求的风格：IPA"
-      ],
-      "reason": "¥90",
       "evidence": [
         {
           "source": "ocr",
@@ -529,19 +349,7 @@
       "price": 90,
       "volumeMl": 300,
       "breweryCountry": "Scotland",
-      "sourceRiskFlags": [
-        "酒厂名称未独立核验",
-        "公开补充资料不含可用评分，继承的旧评分/ID/链接已清除"
-      ],
-      "rating": null,
-      "ratingsCount": null,
-      "riskReasons": [
-        "酒厂名称未独立核验",
-        "公开补充资料不含可用评分，继承的旧评分/ID/链接已清除",
-        "无评分数据，无法判断质量"
-      ],
-      "untappdScore": null,
-      "untappdRatingCount": null
+      "riskFlags": []
     },
     {
       "candidateId": "ocr_11",
@@ -554,16 +362,6 @@
       "abv": 15,
       "ibu": null,
       "hops": [],
-      "worthScore": 35,
-      "fitScore": 35,
-      "riskFlags": [
-        "酒厂名称未独立核验",
-        "无评分数据",
-        "极高酒精度",
-        "可能偏苦",
-        "不符合要求的风格：IPA"
-      ],
-      "reason": "¥110",
       "evidence": [
         {
           "source": "ocr",
@@ -589,19 +387,7 @@
       "price": 110,
       "volumeMl": 300,
       "breweryCountry": "Denmark",
-      "sourceRiskFlags": [
-        "酒厂名称未独立核验"
-      ],
-      "rating": null,
-      "ratingsCount": null,
-      "riskReasons": [
-        "酒厂名称未独立核验",
-        "无评分数据，无法判断质量",
-        "酒精度15%，非常高，谨慎",
-        "IBU 未知；该风格可能偏苦，不能保证低苦味"
-      ],
-      "untappdScore": null,
-      "untappdRatingCount": null
+      "riskFlags": []
     },
     {
       "candidateId": "ocr_12",
@@ -614,14 +400,6 @@
       "abv": 2.5,
       "ibu": null,
       "hops": [],
-      "worthScore": 50,
-      "fitScore": 50,
-      "riskFlags": [
-        "酒厂名称未独立核验",
-        "无评分数据",
-        "不符合要求的风格：IPA"
-      ],
-      "reason": "¥65",
       "evidence": [
         {
           "source": "ocr",
@@ -641,17 +419,7 @@
       ],
       "price": 65,
       "volumeMl": 300,
-      "sourceRiskFlags": [
-        "酒厂名称未独立核验"
-      ],
-      "rating": null,
-      "ratingsCount": null,
-      "riskReasons": [
-        "酒厂名称未独立核验",
-        "无评分数据，无法判断质量"
-      ],
-      "untappdScore": null,
-      "untappdRatingCount": null
+      "riskFlags": []
     },
     {
       "candidateId": "ocr_13",
@@ -664,14 +432,6 @@
       "abv": 6,
       "ibu": null,
       "hops": [],
-      "worthScore": 50,
-      "fitScore": 50,
-      "riskFlags": [
-        "酒厂名称未独立核验",
-        "无评分数据",
-        "不符合要求的风格：IPA"
-      ],
-      "reason": "¥70",
       "evidence": [
         {
           "source": "ocr",
@@ -691,17 +451,7 @@
       ],
       "price": 70,
       "volumeMl": 300,
-      "sourceRiskFlags": [
-        "酒厂名称未独立核验"
-      ],
-      "rating": null,
-      "ratingsCount": null,
-      "riskReasons": [
-        "酒厂名称未独立核验",
-        "无评分数据，无法判断质量"
-      ],
-      "untappdScore": null,
-      "untappdRatingCount": null
+      "riskFlags": []
     },
     {
       "candidateId": "ocr_14",
@@ -714,14 +464,6 @@
       "abv": 5.8,
       "ibu": null,
       "hops": [],
-      "worthScore": 50,
-      "fitScore": 50,
-      "riskFlags": [
-        "酒厂名称未独立核验",
-        "无评分数据",
-        "不符合要求的风格：IPA"
-      ],
-      "reason": "¥90",
       "evidence": [
         {
           "source": "ocr",
@@ -741,17 +483,7 @@
       ],
       "price": 90,
       "volumeMl": 300,
-      "sourceRiskFlags": [
-        "酒厂名称未独立核验"
-      ],
-      "rating": null,
-      "ratingsCount": null,
-      "riskReasons": [
-        "酒厂名称未独立核验",
-        "无评分数据，无法判断质量"
-      ],
-      "untappdScore": null,
-      "untappdRatingCount": null
+      "riskFlags": []
     }
   ]
 }

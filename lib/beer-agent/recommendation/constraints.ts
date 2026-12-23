@@ -10,6 +10,9 @@ const STYLES: Record<string, RegExp> = {
   wheat: /wheat|hefe|witbier|小麦|白啤/i,
 };
 
+// Opposite bitterness preferences replace one another across turns.
+const BITTERNESS_CONSTRAINTS = new Set(['不苦', '想喝苦', '不怕苦']);
+
 /** Parse only the request, never the menu body. Tokens remain compatible with scoring. */
 export function extractConstraints(text: string): string[] {
   const result: string[] = [];
@@ -23,7 +26,16 @@ export function extractConstraints(text: string): string[] {
     }
     result.push(exclude ? `excludeStyle:${style}` : style);
   }
-  if (/不太苦|不(?:要太|喜欢|爱)?苦|不要苦|低苦|少苦|不想太苦|怕苦|怕太苦|最不苦|苦味重|受不了苦/i.test(text)) result.push('不苦');
+  // “不怕苦” is acceptance of bitterness, while “怕苦” is the opposite.
+  // Keep bare “苦味重” on the legacy low-bitterness path, but not when it is
+  // explicitly the user's positive taste (“我喜欢苦味重的 IPA”).
+  const withoutNotAfraid = text.replace(/不怕(?:太)?苦/gi, '');
+  const likesBitter = /(?:(?<!不)喜欢(?:喝)?苦|(?<!不)爱(?:喝)?苦|(?<!不)想喝苦|(?<!不)想要苦)/i.test(text);
+  const lowBitter = /不太苦|不(?:要太|喜欢|爱)?苦|不要苦|低苦|少苦|不想太苦|怕苦|怕太苦|最不苦|受不了苦|不能接受苦|不想喝苦/i.test(withoutNotAfraid)
+    || (/苦味重/i.test(text) && !likesBitter && !/不怕|能接受/.test(text));
+  if (lowBitter) result.push('不苦');
+  else if (likesBitter) result.push('想喝苦');
+  else if (/不怕(?:太)?苦|(?<!不)能接受苦/.test(text)) result.push('不怕苦');
   if (/85折|八五折|会员.*85|会员价/i.test(text)) result.push('localDiscount:0.85');
   if (/杯子|杯.*15|再.*15|85折.*15/i.test(text)) result.push('cupDiscount:0.15');
   if (/清爽|轻盈|crisp/i.test(text)) result.push('crisp');
@@ -100,7 +112,7 @@ export function extractConstraints(text: string): string[] {
 
 /** Current values replace the same kind of earlier constraint, instead of accumulating forever. */
 export function mergeConstraints(previous: string[], current: string[]): string[] {
-  const family = (c: string) => STYLES[c] || c.startsWith('excludeStyle:') ? 'style' : /^(?:min|max)Abv:/.test(c) ? 'abv' : /^(?:min|max)Ibu:/.test(c) ? 'ibu' : /^(?:min|max)Price:/.test(c) ? 'price' : /^(?:aroundVolumeMl|volumeMl|minVolumeMl|maxVolumeMl):/.test(c) ? 'volume' : c.startsWith('priceGoal:') ? 'priceGoal' : c.split(':')[0];
+  const family = (c: string) => STYLES[c] || c.startsWith('excludeStyle:') ? 'style' : BITTERNESS_CONSTRAINTS.has(c) ? 'bitterness' : /^(?:min|max)Abv:/.test(c) ? 'abv' : /^(?:min|max)Ibu:/.test(c) ? 'ibu' : /^(?:min|max)Price:/.test(c) ? 'price' : /^(?:aroundVolumeMl|volumeMl|minVolumeMl|maxVolumeMl):/.test(c) ? 'volume' : c.startsWith('priceGoal:') ? 'priceGoal' : c.split(':')[0];
   const replaced = new Set(current.map(family));
   return [...new Set([...previous.filter(c => !replaced.has(family(c))), ...current])];
 }

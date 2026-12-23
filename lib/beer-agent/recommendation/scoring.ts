@@ -189,6 +189,11 @@ export function scoreCandidates(
         }
       }
 
+      if (c === "想喝苦" && candidate.ibu != null && candidate.ibu >= 40) {
+        fitScore += 10;
+        personalReasons.push(`IBU ${candidate.ibu}，可作为偏苦的参考`);
+      }
+
       if (c.includes("不苦") || c.includes("不要太苦")) {
         if (candidate.ibu != null && candidate.ibu >= 0) {
           if (candidate.ibu <= 25) {

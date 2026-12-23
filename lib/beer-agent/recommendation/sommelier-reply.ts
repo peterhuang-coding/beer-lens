@@ -91,7 +91,6 @@ function pickTradeoff(candidate: ScoredCandidate): string {
 export function buildSommelierMenuReply(
   candidates: ScoredCandidate[],
   picks: PickResult,
-  selectionPool: ScoredCandidate[] = candidates,
 ): string {
   const byId = new Map(candidates.map(candidate => [candidate.candidateId, candidate]));
   const chosen: ScoredCandidate[] = [];
@@ -102,12 +101,6 @@ export function buildSommelierMenuReply(
     chosen.push(candidate);
   };
   for (const pick of [picks.topPick, picks.safePick, picks.explorePick]) addPick(byId.get(pick.candidateId));
-  for (const candidate of [...selectionPool].sort((a, b) =>
-    b.worthScore + b.fitScore - (a.worthScore + a.fitScore) || a.menuIndex - b.menuIndex)) {
-    if (chosen.length >= Math.min(3, selectionPool.length)) break;
-    addPick(candidate);
-  }
-
   const labels = ["首选", "稳妥备选", "探索备选"];
   const pickLines = chosen.slice(0, 3).map((candidate, index) => {
     const number = menuNumber(candidate, candidates.indexOf(candidate) + 1);

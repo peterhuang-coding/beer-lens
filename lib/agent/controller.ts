@@ -1,3 +1,4 @@
+import { wantsFullMenuList } from "../beer-agent/recommendation/reply-builder.ts";
 import { keywordRoute } from "../harness/router-rules.ts";
 import { parseMenuInput, hasNamedMenuItems } from "../beer-agent/recommendation/menu-input.ts";
 /**
@@ -125,6 +126,9 @@ async function selectSkill(
   // Image turns and explicit budget/price/selection requests keep the
   // deterministic recommendation path.
   const activeMenu = (ctx.memorySnapshot?.shortTerm?.lastMenuCandidateCount ?? 0) > 0;
+  if (!ctx.hasImage && activeMenu && wantsFullMenuList(ctx.lastUserText)) {
+    return { skill: "recommend", reason: "whole menu requested", params: {}, source: "rule" };
+  }
   if (!ctx.hasImage && originBenchmarkIntent(ctx.lastUserText, activeMenu)) {
     return { skill: "recommend", reason: "origin taproom benchmark / local discount comparison", params: {}, source: "rule" };
   }
@@ -134,7 +138,7 @@ async function selectSkill(
 
   // Reuse the public router's fast path, including its image guard and enabled skills.
   await import("@/lib/harness/skill-registry");
-  const fast = keywordRoute(ctx.lastUserText,true,undefined,undefined,ctx.hasImage);
+  const fast = keywordRoute(ctx.lastUserText,true,undefined,undefined,ctx.hasImage,activeMenu);
   const handlers:Record<string,string> = {menu_recommend:"recommend",follow_up_filter:"recommend",tasting_feedback:"taste-feedback",beer_knowledge:"beer-knowledge",label_check:"label-check",profile_query:"profile-query",memory_correction:"memory-correction",unclear:"fallback",none:"fallback"};
   if (fast) return {skill:handlers[fast.skill_id]??"fallback",params:fast.params,reason:fast.reason,source:"rule"};
 

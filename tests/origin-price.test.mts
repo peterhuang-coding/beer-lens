@@ -80,3 +80,19 @@ test('recommendation path uses the origin benchmark for a brewery/discount quest
   assert.match(result.reply, /原厂 taproom 估算/);
   assert.match(result.reply, /按酒厂/);
 });
+
+test('an origin estimate leads with the answer and never mislabels a second beer as cheapest', () => {
+  const result = buildOriginComparison(rows.slice(0, 2), [], '按酒厂比哪个最划算', data)!;
+  assert.match(result.reply.split('\n')[0], /#4.*估算|估算.*#4/);
+  assert.match(result.reply.split('\n')[0], /同款.*(未|没有|缺)|不是实际报价/);
+  assert.notEqual(result.picks.safePick.candidateId, 'ca');
+  assert.notEqual(result.picks.avoidOrCaution.candidateId, result.picks.topPick.candidateId);
+});
+
+test('foreign prices, unknown currencies and cans do not enter the local draft estimate', () => {
+  for (const patch of [{currency:'USD'}, {currency:'unknown'}, {servingMode:'can'}, {servingMode:'unknown'}]) {
+    const result = buildOriginComparison([{...rows[0], ...patch}], [], '比原厂价', data)!;
+    assert.equal(result.rows.length, 0);
+    assert.equal(result.picks.topPick.candidateId, '');
+  }
+});

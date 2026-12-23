@@ -3,10 +3,11 @@ import type { AgentContext, SkillResult } from "@/lib/agent/types";
 import type { BeerCandidate } from "@/lib/beer-agent/types";
 import { VisionError, suggest as suggestVisionError } from "../../multimodal/index.ts";
 import { resolveImageCall } from "../../multimodal/image-routing.ts";
+import { originBenchmarkIntent } from "../../agent/skill-routing.ts";
 import { extractConstraints, mergeConstraints } from "../../beer-agent/recommendation/constraints.ts";
 import { parseMenuInput, inferStyle, hasNamedMenuItems, parseOrdinalReference } from "../../beer-agent/recommendation/menu-input.ts";
 import { recommendFromCandidates } from "../../beer-agent/recommendation/decision.ts";
-import { buildNewMenuIntro } from "../../beer-agent/recommendation/reply-builder.ts";
+import { buildImageReply, wantsFullMenuList } from "../../beer-agent/recommendation/reply-builder.ts";
 import type { ScoredCandidate } from "../../beer-agent/recommendation/types.ts";
 import { formatImageCoverageNote } from "../../beer-agent/menu-coverage.ts";
 import { readShortTermMemory } from "../../beer-agent/memory/short-term.ts";
@@ -25,7 +26,14 @@ async function finish(ctx: AgentContext, candidates: BeerCandidate[], requestTex
   const profile = memoryEnabled ? await getProfileMemory(ctx.userId).catch(()=>null) : null;
   const stm = newMenu ? null : await readShortTermMemory(ctx.conversationId,ctx.userId);
   const constraints = mergeConstraints(stm?.currentConstraints??[],extractConstraints(requestText));
-  return {skillId:"recommend",...recommendFromCandidates(candidates,profile,constraints,memoryEnabled,requestText,{initialMenu}),profileSummary:profile?.summary??"",errors:[]};
+  return {
+    skillId: newMenu ? "recommend" : "follow-up-filter",
+    ...recommendFromCandidates(candidates, profile, constraints, memoryEnabled, requestText, {
+      initialMenu, compact: ctx.channel === "feishu",
+    }),
+    profileSummary: profile?.summary ?? "",
+    errors: [],
+  };
 }
 
 async function handleImage(ctx: AgentContext): Promise<SkillResult> {
@@ -38,16 +46,18 @@ async function handleImage(ctx: AgentContext): Promise<SkillResult> {
       throw new Error("OPENROUTER_API_KEY not configured");
     }
     const pipeline = await runImagePipeline(resolved.apiKey,ctx.imageDataUrl!,ctx.lastUserText,ctx.profileSummary??"",ctx.onProgress,{ signal: ctx.signal });
-    // A new image switches the active topic. Keep every scored candidate so
-    // the controller writes the full menu to short-term memory, but replace
-    // the long first-turn dump with a short direction prompt and one
-    // preliminary suggestion. The follow-up uses the stored menu.
-    const result = await finish(ctx,pipeline.candidates,ctx.lastUserText,true,false);
+    // A new image switches the active topic and every scored candidate is
+    // kept for short-term memory. Only a recognition-only photo gets the
+    // short direction prompt; concrete constraints, value comparisons,
+    // whole-menu requests and no-match/clarification replies stay verbatim.
+    const requestText = ctx.lastUserText;
+    const result = await finish(ctx,pipeline.candidates,requestText,true,wantsFullMenuList(requestText));
     if (result.candidates.length > 0) {
-      result.reply = buildNewMenuIntro(
+      result.reply = buildImageReply(
         result.candidates as unknown as ScoredCandidate[],
         result.picks,
-        ctx.lastUserText,
+        requestText,
+        result.reply,
       );
     }
     // A lower row count can be a correct read of a cropped/reflective menu.
@@ -70,6 +80,7 @@ async function handleFollowUp(ctx: AgentContext): Promise<SkillResult> {
     worthScore:0,fitScore:0,reason:"",untappdScore:c.rating??null,untappdRatingCount:c.ratingsCount??null,
   }));
   if (!candidates.length) return {skillId:ctx.messages.some(m=>m.role==="assistant")?"follow-up-filter":"fallback",reply:"我还没有可核验的完整酒单上下文。请重新发一下酒单图片或具体酒名和价格，我再按你的要求筛选。",candidates:[],picks:emptyPicks(),profileSummary:ctx.profileSummary??"",errors:[]};
+  if (wantsFullMenuList(ctx.lastUserText)) return finish(ctx,candidates,ctx.lastUserText,false,true);
   const ordinal = parseOrdinalReference(ctx.lastUserText);
   if (ordinal != null && !/比较|比价|价差|差价|性价比|单位价/.test(ctx.lastUserText)) {
     const menuCandidate = candidates.find((candidate, index) => (candidate.menuIndex ?? index + 1) === ordinal);
@@ -127,7 +138,7 @@ function looksLikeMenuBlock(text: string): boolean {
 }
 
 function isFollowUpRequest(text: string): boolean {
-  if (/(?:比价|性价比|单位价|每\s*100|按毫升|预算|哪款|推荐|要喝|想喝|怕苦|不怕苦|不苦|酒花|经典|多少钱|价格|第\s*[0-9一二三四五六七八九十]|原厂|原产|taproom|杯子|85折|八五折|会员|折扣|溢价|按酒厂|哪家酒厂|哪个酒厂)/i.test(text)) return true;
+  if (/(?:比价|性价比|单位价|每\s*100|按毫升|预算|哪款|推荐|要喝|想喝|怕苦|不苦|苦味|酒花|经典|多少钱|价格|第\s*[0-9一二三四五六七八九十]|原厂|原产|taproom|杯子|85折|八五折|会员|折扣|溢价|按酒厂|哪家酒厂|哪个酒厂)/i.test(text)) return true;
   return text.trim().length <= 20 && /(?:IPA|拉格|皮尔森|酸啤|世涛|黑啤|小麦)/i.test(text);
 }
 
@@ -139,7 +150,8 @@ export async function execute(ctx:AgentContext,_params:Record<string,unknown>):P
   // With an active menu, a short style/value question must use that menu.
   // Otherwise parseMenuInput can mistake "我要喝 IPA，按毫升比价" for a new
   // one-row menu and replace the 17-row snapshot.
-  if (hasMenu && isFollowUpRequest(ctx.lastUserText) && !looksLikeMenuBlock(ctx.lastUserText)) {
+  if (hasMenu && !looksLikeMenuBlock(ctx.lastUserText) &&
+      (wantsFullMenuList(ctx.lastUserText) || originBenchmarkIntent(ctx.lastUserText, hasMenu) || isFollowUpRequest(ctx.lastUserText))) {
     return handleFollowUp(ctx);
   }
   if(parsed.isMenu) return handleText(ctx);

@@ -261,10 +261,10 @@ export function buildNewMenuIntro(
     .map(([style, count]) => `${style} ${count}`)
     .join("、");
   const byId = new Map(candidates.map((candidate) => [candidate.candidateId, candidate]));
+  // Never invent a preliminary from row order: an empty/stale pick means the
+  // decision layer had no eligible winner (or needed clarification).
   const preliminary =
-    byId.get(picks.safePick.candidateId) ??
-    byId.get(picks.topPick.candidateId) ??
-    candidates[0];
+    byId.get(picks.topPick.candidateId);
   const number = preliminary
     ? (Number.isInteger(preliminary.menuIndex) && preliminary.menuIndex > 0
       ? preliminary.menuIndex
@@ -273,15 +273,66 @@ export function buildNewMenuIntro(
   const hasPreference = /IPA|ipa|拉格|皮尔森|酸|世涛|预算|苦|ml|毫升/i.test(requestText);
   return [
     `已切换到这张新酒单（${candidates.length} 款；${styleText}）。旧菜单不再作为当前上下文。`,
-    "先不逐款展开。",
+    preliminary ? `初步建议：先看 #${number} ${preliminary.displayName}，${formatOffer(preliminary) || "价格/容量待确认"}。` : "",
+    preliminary ? sourcedTasteHint(preliminary) : "",
     hasPreference
       ? "你已经有方向；再告诉我预算、容量（如300/425ml）和怕不怕苦，我会按每100ml重排。"
       : "你想喝什么风格（IPA/拉格/酸啤/世涛）、预算多少、怕不怕苦？",
-    preliminary
-      ? `初步建议：先看 #${number} ${preliminary.displayName}（${formatOffer(preliminary) || "价格/容量待确认"}）。`
-      : "",
-    "你说“我要喝 IPA，按每100ml比价”，我再按 IPA 和单位价重排。",
+    "也可以直接问“哪款 IPA 每100ml 最便宜”或“逐款介绍”。",
   ].filter(Boolean).join("\n");
+}
+
+const FULL_MENU_LIST_PATTERN = /(?:整张|完整|全部|所有|每一?款|逐款).{0,12}(?:酒单|菜单|介绍|列出|展开|说明)|(?:全部|全都|都).{0,6}(?:列出来|列出|介绍|展开)|逐款介绍/i;
+
+// Only a bare photo or a recognition-only greeting can replace the decision.
+const GENERIC_PHOTO_REQUEST_RE = /^(?:请|麻烦)?(?:帮我|给我)?(?:看看|识别|辨认|看一下|看下|分析一下|这是啥|这是什么)?(?:这张|这幅|这个)?(?:酒单|菜单|图片|照片|图)?[啊吧呢呀吗？?！!。\s]*$/;
+
+/** Explicit whole-menu narration must keep the full-list first-turn path. */
+export function wantsFullMenuList(requestText = ""): boolean {
+  return FULL_MENU_LIST_PATTERN.test(requestText.trim());
+}
+
+/**
+ * Only recognition-only photo turns get the short topic-switch intro. Any
+ * concrete constraint, comparison, selection or whole-menu request already
+ * has a decision reply that must not be replaced by a generic clarifier.
+ */
+export function isGenericImageRequest(requestText = ""): boolean {
+  const text = requestText.trim();
+  if (!text) return true;
+  return GENERIC_PHOTO_REQUEST_RE.test(text);
+}
+
+/**
+ * Pure image-turn reply selector. The decision reply is returned byte-for-byte
+ * for specific requests and whenever there is no top pick (no match, failed
+ * constraint or clarification); only a generic photo with a real pick gets
+ * the one-beer new-menu intro.
+ */
+export function buildImageReply(
+  candidates: ScoredCandidate[],
+  picks: PickResult,
+  requestText = "",
+  decisionReply = "",
+): string {
+  if (!picks.topPick?.candidateId || !isGenericImageRequest(requestText)) {
+    return decisionReply;
+  }
+  return buildNewMenuIntro(candidates, picks, requestText);
+}
+
+/** Include one traceable beer-specific clue alongside the price. */
+export function sourcedTasteHint(candidate: ScoredCandidate): string {
+  const d = candidate.dossier;
+  if (d?.identity.identityStatus !== "confirmed") return "";
+  for (const [label, claim] of [["风味描述", d.sensory], ["酒花", d.hops]] as const) {
+    if (!claim?.usable || claim.reviewStatus !== "curated" || !claim.checkedAt ||
+        !claim.value.length || !claim.url || !/^https?:\/\//i.test(claim.url) ||
+        !["untappd", "social_web", "venue_site"].includes(claim.source)) continue;
+    const access = claim.access === "web_index_or_cache" ? "，索引/缓存" : "";
+    return `${label}：${claim.value.slice(0, 3).join("、")}（${claim.checkedAt.slice(0, 10)} 核对${access}）${claim.url}`;
+  }
+  return "";
 }
 
 function formatDelta(value: number): string {

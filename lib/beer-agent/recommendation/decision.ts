@@ -10,6 +10,7 @@ import { buildBeerDossier } from '../dossier/build-dossier.ts';
 import { applyPricePreference, strictPricePreferenceId } from './price-comparison.ts';
 import { buildOriginComparison, loadOriginEstimateData } from './origin-price.ts';
 import type { ScoredCandidate } from './types.ts';
+import { originBenchmarkIntent } from '../../agent/skill-routing.ts';
 
 /** One decision path for image, text and follow-ups. Keep menu facts; constrain picks. */
 export function recommendFromCandidates(
@@ -18,7 +19,7 @@ export function recommendFromCandidates(
   constraints: string[],
   memoryEnabled: boolean,
   requestText = "",
-  options: { initialMenu?: boolean } = {},
+  options: { initialMenu?: boolean; compact?: boolean } = {},
 ) {
   const unique = new Map<string, BeerCandidate>();
   const withDossiers = candidates.map(candidate => candidate.dossier
@@ -38,8 +39,10 @@ export function recommendFromCandidates(
   // offers as facts, but their exclusion reasons and the picks stay constrained.
   const failures = new Map(scored.map(c=>[c.candidateId, constraintFailures(c,requestText ? constraints.filter(x=>!x.startsWith('priceGoal:')) : constraints)]));
   let eligible = scope.rows.filter(c=>!failures.get(c.candidateId)?.length);
+  const highBitterness = constraints.includes('想喝苦');
+  const lowBitterness = constraints.includes('不苦') && !highBitterness;
   const bitter = /ipa|bitter|double|triple|印度|西海岸/i;
-  if (constraints.includes('不苦') && !constraints.includes('IPA')) {
+  if (lowBitterness && !constraints.includes('IPA')) {
     const approachable = eligible.filter(c=>c.style && !bitter.test(c.style));
     if (approachable.length) eligible=approachable;
   }
@@ -47,30 +50,46 @@ export function recommendFromCandidates(
   // A question about the brewery's own taproom price / local member+cup
   // discounts must use the origin benchmark, not the menu-internal per-100ml
   // path. The benchmark is explicitly an estimate layer.
-  const originIntent = /(?:原厂|原产|taproom|当地|国外|美国|杯子|85折|八五折|会员|折扣|溢价|按酒厂|哪家酒厂|哪个酒厂)/i.test(requestText);
-  const originComparison = originIntent
-    ? buildOriginComparison(eligible, constraints, requestText, loadOriginEstimateData())
+  const originIntent = originBenchmarkIntent(requestText, scored.length > 0);
+  const compact = !!options.compact && !scope.explicit && !/明细|详细|展开|逐款|全部|完整|列表|按酒厂/.test(requestText);
+  const originComparison = originIntent && !scope.error && eligible.length > 0
+    ? buildOriginComparison(eligible, constraints, requestText, loadOriginEstimateData(), compact)
     : null;
-  const purchase = originComparison ? null : purchaseDecision(eligible, requestText, scope.explicit);
+  const purchase = originComparison ? null : purchaseDecision(eligible, requestText, scope.explicit, compact);
   // An explicit taste constraint must outrank a rating-only advantage; the
   // user asked for a style, not for the highest score on the shelf.
   const tasteConstrained = constraints.some(c =>
-    c === "crisp" || c === "不苦" || c === "IPA" || c === "lager" ||
+    c === "crisp" || lowBitterness || highBitterness || c === "IPA" || c === "lager" ||
     c === "stout" || c === "sour" || c === "wheat" || c.startsWith("excludeStyle:")
   );
   const picks = originComparison?.picks ?? (scope.error ? selectPicks([]) : purchase?.picks ?? selectPicks(
     eligible,
     strictPricePreferenceId(eligible,constraints),
     tasteConstrained,
+    options.initialMenu,
   ));
   const eligibleById = new Map(eligible.map(candidate=>[candidate.candidateId,candidate]));
   let reply = originComparison?.reply ?? (scope.error ?? purchase?.reply ?? (eligible.length ? buildRecommendationReply(picks,eligible)
     : scored.length ? '酒单上没有可以确认符合当前预算、容量、风格、苦度或酒精度要求的酒，暂不推荐。可以调整要求，或补充缺失的价格、容量、IBU 或酒精度。'
       : '没有识别到可确认的酒款，请补充清晰酒单或具体酒名。'));
+  const cap = constraints.find(c => c.startsWith("maxPrice:"));
+  if (compact && cap && !eligible.length && !scope.error) {
+    const limit = Number(cap.split(":")[1]);
+    const other = constraints.filter(c => c !== cap && !c.startsWith("priceGoal:"));
+    const prices = scope.rows.filter(c => !constraintFailures(c, other).length &&
+      constraintFailures(c, [cap]).some(reason => reason.startsWith("超出预算"))).map(c => c.price!);
+    if (prices.length) {
+      const min = Math.min(...prices);
+      reply = `${limit}元以内没有符合要求的${constraints.includes("IPA") ? " IPA" : "酒款"}。其余条件都符合的已知报价最低是${min}元，超预算${Number((min-limit).toFixed(2))}元。要放宽预算，还是保留预算换个风格？`;
+    }
+  }
+  if (highBitterness && !originComparison && !purchase && !scope.error && eligible.length && !eligible.some(c => c.ibu != null && c.ibu >= 0)) {
+    reply = "这几款都没标 IBU，没法确认哪杯最苦。先按其他条件选。\n" + reply;
+  }
   // “怕苦/最不苦” is a distinct question, not a repeat of the budget list.
   // State the evidence limit before the picks: without IBU the answer is a
   // style-level ranking, never a guarantee of absolute bitterness.
-  if (!originComparison && !scope.error && !purchase && eligible.length > 0 && /怕苦|怕太苦|最不苦|苦味重|受不了苦|低苦/.test(requestText)) {
+  if (!originComparison && !scope.error && !purchase && eligible.length > 0 && lowBitterness) {
     const hasIbu = eligible.some(c => c.ibu != null && c.ibu >= 0);
     const note = hasIbu
       ? "有 IBU 的款按数值比较；未标 IBU 的款只能按风格通性判断，不能保证绝对苦度。"
@@ -78,7 +97,7 @@ export function recommendFromCandidates(
     reply = `${note}\n${reply}`;
   }
   if (!originComparison && options.initialMenu && !scope.error && scored.length > 0) {
-    reply = buildSommelierMenuReply(scored, picks, eligible);
+    reply = buildSommelierMenuReply(scored, picks);
   }
   // An explicit comparison may show every named offer with its price/volume/
   // unit-price facts; offers failing a hard constraint are labelled with the

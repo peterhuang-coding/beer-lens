@@ -10,6 +10,7 @@
  * BeerMenus PDF; every other country value is labelled as an estimate.
  * Never use a nearby country or another beer as a substitute.
  */
+import { normalizedCurrency } from "./currency.ts";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { PickResult, ScoredCandidate } from "./types.ts";
@@ -168,6 +169,7 @@ export function buildOriginComparison(
   constraints: string[],
   requestText: string,
   data: OriginEstimateData | null,
+  compact = false,
 ): OriginComparison | null {
   if (!data) return null;
   const discounts = discountMultiplier(constraints, requestText, data);
@@ -175,9 +177,14 @@ export function buildOriginComparison(
   const missing: string[] = [];
 
   for (const candidate of rows) {
+    if (normalizedCurrency(candidate) !== "CNY" ||
+        (candidate.servingMode !== undefined && !["draught", "draft"].includes(candidate.servingMode))) {
+      missing.push(`${candidate.displayName}（仅比较人民币生啤）`);
+      continue;
+    }
     if (
-      typeof candidate.price !== "number" || candidate.price <= 0 ||
-      typeof candidate.volumeMl !== "number" || candidate.volumeMl <= 0
+      typeof candidate.price !== "number" || !Number.isFinite(candidate.price) || candidate.price <= 0 ||
+      typeof candidate.volumeMl !== "number" || !Number.isFinite(candidate.volumeMl) || candidate.volumeMl <= 0
     ) {
       missing.push(`${candidate.displayName}（无价格/容量）`);
       continue;
@@ -270,17 +277,30 @@ export function buildOriginComparison(
   const byLocal = [...compared].sort((a, b) =>
     a.localUnit - b.localUnit || a.ratio - b.ratio || (a.candidate.menuIndex ?? 0) - (b.candidate.menuIndex ?? 0));
   const top = byRatio[0];
-  const safe = byLocal.find(row => row.candidate.candidateId !== top.candidate.candidateId) ?? byLocal[0];
-  const explore = byRatio.find(row =>
-    row.candidate.candidateId !== top.candidate.candidateId &&
-    row.candidate.candidateId !== safe.candidate.candidateId) ?? top;
+  // Never promote the runner-up to “cheapest” just to fill a role.
+  const safe = byLocal[0] !== top ? byLocal[0] : undefined;
+  const explore = byRatio.find(row => row !== top && row !== safe);
   const avoid = byRatio[byRatio.length - 1];
-  const picks: PickResult = {
-    topPick: pickOf(top, "最划算", `${money(top.localUnit)} vs 原厂估算 ${money(top.originUnit)} 元/100ml（${ratioText(top.ratio)}）`),
-    safePick: pickOf(safe, "绝对最低", `${money(safe.localUnit)} 元/100ml；原厂估算 ${ratioText(safe.ratio)}`),
-    explorePick: pickOf(explore, "次优", `原厂估算 ${ratioText(explore.ratio)}`),
-    avoidOrCaution: pickOf(avoid, "谨慎", `原厂估算 ${ratioText(avoid.ratio)}；本单最不划算`),
-  };
+  const picks = emptyPicks();
+  picks.topPick = pickOf(top, "估算倍数最低", `${money(top.localUnit)} vs 原厂估算 ${money(top.originUnit)} 元/100ml（${ratioText(top.ratio)}）`);
+  if (safe) picks.safePick = pickOf(safe, "本地单位价最低", `${money(safe.localUnit)} 元/100ml`);
+  if (explore) picks.explorePick = pickOf(explore, "备选", `原厂估算 ${ratioText(explore.ratio)}`);
+  if (avoid !== top && avoid !== safe && avoid !== explore && avoid.ratio > top.ratio) {
+    picks.avoidOrCaution = pickOf(avoid, "谨慎", `原厂估算 ${ratioText(avoid.ratio)}，本单估算倍数最高`);
+  }
+
+  if (compact) {
+    const basis = top.tier === "actual-tier-proxy" ? "同厂其他生啤的价格档位" : "当地生啤的价格档位";
+    const difference = Math.round((top.ratio - 1) * 100);
+    const delta = difference === 0 ? "大致持平" : `${difference > 0 ? "高" : "低"}约 ${Math.abs(difference)}%`;
+    const reply = [
+      `#${top.candidate.menuIndex || "?"} ${top.candidate.displayName} ${compared.length > 1 ? `在可比较的 ${compared.length} 款里相对估算价最划算` : "是唯一能做估算的酒款"}。按${basis}估算，无法确认同款实价。`,
+      `每100ml 本店 ${money(top.localUnit)} 元，原厂估算 ${money(top.originUnit)} 元，本店比估算值${delta}。`,
+      `${discounts.label}，产地按 ${Math.round(data.tipRate * 100)}% 小费计算，汇率取自 ${data.fx.date}（${data.fx.source}）${coverage.fxAgeDays > 14 ? "，已超过14天" : ""}。`,
+      `${missing.length ? `另有 ${missing.length} 款缺可比数据。` : ""}可追问“原厂比价明细”。`,
+    ].join("\n");
+    return { reply, picks, rows: compared, coverage };
+  }
 
   const table = compared.map(row => {
     const number = Number.isInteger(row.candidate.menuIndex) && row.candidate.menuIndex > 0
@@ -321,7 +341,8 @@ export function buildOriginComparison(
 
   return {
     reply: [
-      `【原厂 taproom 估算】不是实际报价。原厂价=国家/酒厂 draft 档位 + ${Math.round(data.tipRate * 100)}% tips，汇率 ${data.fx.date}（${data.fx.source}）；本地价=菜单价×${Number(discounts.multiplier.toFixed(4))}（${discounts.label}）。`,
+      `【原厂 taproom 估算】不是实际报价。按本地价相对产地档位的倍数，优先看 #${top.candidate.menuIndex || "?"} ${top.candidate.displayName}。本地 ${money(top.localUnit)} 元/100ml，档位估算 ${money(top.originUnit)} 元/100ml（${ratioText(top.ratio)}）。`,
+      `原厂价=国家/酒厂 draft 档位 + ${Math.round(data.tipRate * 100)}% tips，汇率 ${data.fx.date}（${data.fx.source}）；本地价=菜单价×${Number(discounts.multiplier.toFixed(4))}（${discounts.label}）。`,
       `覆盖：原厂档位 实际精确 ${coverage.actual} / 同厂实际档位代理 ${coverage.tierProxy} / 估算 ${coverage.estimate} / 无映射 ${coverage.missing}；Untappd 款级 已确认 ${coverage.untappdConfirmed} / 版本或批次未决 ${coverage.untappdUnresolved} / 未匹配 ${coverage.untappdMissing} / 有评分 ${coverage.untappdRated}；汇率龄 ${coverage.fxAgeDays} 天${coverage.fxAgeDays > 14 ? "（已超过14天，请刷新）" : ""}。`,
       `款级知识：感官 ${coverage.sensory} / 酒花 ${coverage.hops} / 配料 ${coverage.ingredients} / 工艺 ${coverage.process}（共 ${compared.length} 款，未列出的款不猜配方）。`,
       ...table,

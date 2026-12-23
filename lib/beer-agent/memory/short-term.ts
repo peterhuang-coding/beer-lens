@@ -125,7 +125,10 @@ export async function updateShortTermMemory(
 
   const lastUserText = request.messages.at(-1)?.content ?? "";
   const parsedInput = parseMenuInput(lastUserText);
-  const newMenu = !!request.image || parsedInput.isMenu || (response.intentResult.intent === "menu_recommend" && hasNamedMenuItems(parsedInput.items));
+  // The skill knows when it reused the snapshot. A taste sentence containing
+  // a style or volume may also parse as a named beer / single offer.
+  const newMenu = !!request.image || (response.intentResult.intent !== "follow_up_filter" &&
+    (parsedInput.isMenu || (response.intentResult.intent === "menu_recommend" && hasNamedMenuItems(parsedInput.items))));
   const acceptedNewMenu = newMenu && response.candidates.length > 0;
   // A follow-up may intentionally return one focused candidate. Never use that
   // response subset, or a failed extraction, to replace the authoritative menu snapshot.
@@ -183,7 +186,7 @@ export async function updateShortTermMemory(
   }
 
   if (!newMenu || acceptedNewMenu) {
-    const newConstraints = extractConstraints(acceptedNewMenu && hasNamedMenuItems(parsedInput.items) ? parsedInput.requestText : lastUserText);
+    const newConstraints = extractConstraints(acceptedNewMenu && !request.image && hasNamedMenuItems(parsedInput.items) ? parsedInput.requestText : lastUserText);
     memory.currentConstraints = mergeConstraints(acceptedNewMenu ? [] : memory.currentConstraints ?? [], newConstraints);
   }
 

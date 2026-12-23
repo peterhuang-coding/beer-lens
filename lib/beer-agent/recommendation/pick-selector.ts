@@ -58,6 +58,8 @@ export function selectPicks(
   preferredTopId?: string | null,
   /** Explicit taste constraints (清爽/不苦/style) outrank rating-only gains. */
   preferFit = false,
+  /** Numbered menus need distinct, addressable roles for later turns. */
+  distinctRoles = false,
 ): PickResult {
   const emptyPick = () => ({
     candidateId: "",
@@ -112,6 +114,9 @@ export function selectPicks(
   } else {
     safePick = safePoolBest;
   }
+  if (distinctRoles && safePick === topPick) {
+    safePick = safePoolBest ?? firstUnpicked(candidates, pickedIds) ?? topPick;
+  }
   if (safePick !== topPick) pickedIds.add(safePick.candidateId);
 
   // ── explorePick: highest worthScore among risky / low-fit, excluding
@@ -136,8 +141,8 @@ export function selectPicks(
 
   return {
     topPick: toPickItem(topPick, "最佳"),
-    safePick: toPickItem(safePick ?? topPick, "最稳"),
-    explorePick: toPickItem(explorePick ?? topPick, "尝新"),
+    safePick: distinctRoles && safePick === topPick ? emptyPick() : toPickItem(safePick, "最稳"),
+    explorePick: distinctRoles && !explorePick ? emptyPick() : toPickItem(explorePick ?? topPick, "尝新"),
     avoidOrCaution: avoidOrCaution
       ? toPickItem(avoidOrCaution, "谨慎")
       : emptyPick(),

@@ -1,4 +1,5 @@
 import { lookupChineseBeerName } from "../beer-db/aliases.ts";
+import { isIPAStyleText } from "./constraints.ts";
 export type MenuItem = {
   beerName: string; brewery: string; style: string; menuIndex: number;
   price: number | null; volumeMl: number | null; abv: number; ibu: number | null; rawText: string;
@@ -36,12 +37,15 @@ function parseChineseInteger(value: string): number | null {
 }
 
 export function inferStyle(name: string): string {
-  if (/hazy|neipa|浑浊/i.test(name)) return 'Hazy IPA';
-  if (/ipa|西海岸/i.test(name)) return 'IPA';
+  if (isIPAStyleText(name)) return /hazy|neipa|浑浊/i.test(name) ? 'Hazy IPA' : 'IPA';
   if (/lager|拉格|pils|皮尔森/i.test(name)) return 'Lager';
   if (/wheat|小麦|wit|白啤/i.test(name)) return 'Wheat';
   if (/stout|世涛|porter|波特/i.test(name)) return 'Stout';
   if (/gose|sour|酸|古斯/i.test(name)) return 'Sour';
+  if (/\bpale\s+ale\b|淡色艾尔/i.test(name)) return 'Pale Ale';
+  if (/\bk[öo]lsch\b|科隆/i.test(name)) return 'Kölsch';
+  if (/schwarzbier/i.test(name)) return 'Schwarzbier';
+  if (/farmhouse\s+ale/i.test(name)) return 'Farmhouse Ale';
   return '';
 }
 

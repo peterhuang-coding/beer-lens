@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "ocr:build": "sh scripts/build-menu-vision.sh",
     "dev": "next dev --webpack",
     "feishu:check": "node --env-file-if-exists=.env.local --import tsx scripts/feishu-bot.ts --check",
     "feishu:bot": "node --env-file-if-exists=.env.local --import tsx scripts/feishu-bot.ts",

@@ -265,7 +265,7 @@ export function buildOriginComparison(
 
   if (compared.length === 0) {
     return {
-      reply: `没有可用的原厂 taproom 估算：${missing.slice(0, 8).join("、")}。我不会拿别的酒或国家常数替代。`,
+      reply: `没查到同款的酒厂直售实价，无法判断哪杯比当地贵得最少。也没有可用的原厂 taproom 估算：${missing.slice(0, 8).join("、")}。我不会拿别的酒或国家常数替代。`,
       picks: emptyPicks(),
       rows: [],
       coverage,

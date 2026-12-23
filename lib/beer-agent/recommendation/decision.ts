@@ -4,8 +4,8 @@ import { constraintFailures } from './constraints.ts';
 import { scoreCandidates } from './scoring.ts';
 import { selectPicks } from './pick-selector.ts';
 import { purchaseScope, purchaseDecision, offerText } from './purchase.ts';
-import { buildRecommendationReply } from './reply-builder.ts';
-import { buildSommelierMenuReply } from './sommelier-reply.ts';
+import { buildRecommendationReply, isGenericImageRequest } from './reply-builder.ts';
+import { buildSommelierMenuReply, webChoices, openingChoice } from './sommelier-reply.ts';
 import { buildBeerDossier } from '../dossier/build-dossier.ts';
 import { applyPricePreference, strictPricePreferenceId } from './price-comparison.ts';
 import { buildOriginComparison, loadOriginEstimateData } from './origin-price.ts';
@@ -19,7 +19,7 @@ export function recommendFromCandidates(
   constraints: string[],
   memoryEnabled: boolean,
   requestText = "",
-  options: { initialMenu?: boolean; compact?: boolean } = {},
+  options: { initialMenu?: boolean; compact?: boolean; web?: boolean } = {},
 ) {
   const unique = new Map<string, BeerCandidate>();
   const withDossiers = candidates.map(candidate => candidate.dossier
@@ -62,9 +62,11 @@ export function recommendFromCandidates(
     c === "crisp" || lowBitterness || highBitterness || c === "IPA" || c === "lager" ||
     c === "stout" || c === "sour" || c === "wheat" || c.startsWith("excludeStyle:")
   );
+  const opener = options.web && compact && !options.initialMenu && !constraints.length &&
+    (!memoryEnabled || !profile || (!profile.evidenceCount && !profile.correctionsCount)) && isGenericImageRequest(requestText) ? openingChoice(eligible) : undefined;
   const picks = originComparison?.picks ?? (scope.error ? selectPicks([]) : purchase?.picks ?? selectPicks(
     eligible,
-    strictPricePreferenceId(eligible,constraints),
+    strictPricePreferenceId(eligible,constraints) ?? opener?.candidateId,
     tasteConstrained,
     options.initialMenu,
   ));
@@ -72,15 +74,19 @@ export function recommendFromCandidates(
   let reply = originComparison?.reply ?? (scope.error ?? purchase?.reply ?? (eligible.length ? buildRecommendationReply(picks,eligible)
     : scored.length ? '酒单上没有可以确认符合当前预算、容量、风格、苦度或酒精度要求的酒，暂不推荐。可以调整要求，或补充缺失的价格、容量、IBU 或酒精度。'
       : '没有识别到可确认的酒款，请补充清晰酒单或具体酒名。'));
+  if (options.web && compact && !originComparison && !purchase && !scope.error && eligible.length > 1) {
+    reply = webChoices(eligible, picks, !!opener);
+  }
   const cap = constraints.find(c => c.startsWith("maxPrice:"));
   if (compact && cap && !eligible.length && !scope.error) {
     const limit = Number(cap.split(":")[1]);
     const other = constraints.filter(c => c !== cap && !c.startsWith("priceGoal:"));
-    const prices = scope.rows.filter(c => !constraintFailures(c, other).length &&
-      constraintFailures(c, [cap]).some(reason => reason.startsWith("超出预算"))).map(c => c.price!);
-    if (prices.length) {
-      const min = Math.min(...prices);
-      reply = `${limit}元以内没有符合要求的${constraints.includes("IPA") ? " IPA" : "酒款"}。其余条件都符合的已知报价最低是${min}元，超预算${Number((min-limit).toFixed(2))}元。要放宽预算，还是保留预算换个风格？`;
+    const over = scope.rows.filter(c => !constraintFailures(c, other).length &&
+      constraintFailures(c, [cap]).some(reason => reason.startsWith("超出预算")));
+    if (over.length) {
+      const nearest = over.reduce((a,b) => a.price! <= b.price! ? a : b);
+      const min = nearest.price!;
+      reply = `${limit}元以内没有符合要求的${constraints.includes("IPA") ? " IPA" : "酒款"}。其余条件都符合的已知报价最低是${min}元，超预算${Number((min-limit).toFixed(2))}元。对应 ${nearest.menuIndex ? "#" + nearest.menuIndex + " " : ""}${nearest.displayName}。要放宽预算，还是保留预算换个风格？`;
     }
   }
   if (highBitterness && !originComparison && !purchase && !scope.error && eligible.length && !eligible.some(c => c.ibu != null && c.ibu >= 0)) {

@@ -1,7 +1,8 @@
 import type { BeerCandidate } from "../types.ts";
 import type { Claim } from "../dossier/types.ts";
-import { styleIntensity } from "../dossier/style-knowledge.ts";
-import { offerText } from "./purchase.ts";
+import { getStyleKnowledge, styleIntensity } from "../dossier/style-knowledge.ts";
+import { moneyLabel } from "./currency.ts";
+import { offerText, unitPrice } from "./purchase.ts";
 import type { PickResult, ScoredCandidate } from "./types.ts";
 
 const SOURCE_KIND_ZH: Record<string, string> = {
@@ -132,4 +133,27 @@ export function buildSommelierMenuReply(
     `品饮顺序：${order}。先清爽/低强度，后高酒精、厚重或甜点化；只是风格建议，可按你的口味调整。`,
     "资料边界：风格通性不等于本款事实；没有可靠评分就不报评分。没有同款、同版本、同消费形式、同币种口径及注明日期的市场报价来源时，不作产地或市场溢价结论。你的口味反馈只用于个人推荐，不会自动成为公共酒款事实。",
   ].join("\n");
+}
+
+/** Without a stated preference, lead with a light, clearly priced opening pour. */
+export function openingChoice(rows: ScoredCandidate[]) {
+  return rows.filter(r => r.abv > 0 && r.abv <= 6 && !r.dossier?.abv.conflicted &&
+    styleIntensity(r.style) <= 2 && moneyLabel(r) === '元' && unitPrice(r) != null)
+    .sort((a,b) => unitPrice(a)! - unitPrice(b)! || a.price! - b.price!)[0];
+}
+
+/** Web keeps the full menu in session, but leads with the same distinct choices shown on the cards. */
+export function webChoices(rows: ScoredCandidate[], picks: PickResult, lightStart: boolean): string {
+  const chosen = [...new Set([picks.topPick, picks.safePick, picks.explorePick].map(p => p.candidateId))]
+    .map(id => rows.find(r => r.candidateId === id)).filter((r): r is ScoredCandidate => !!r);
+  const lines = chosen.map((r, i) => {
+    const style = r.style || '';
+    const taste = getStyleKnowledge(style)?.summary.split(/[；。]/)[0] || style;
+    const strength = r.dossier?.abv.conflicted ? '度数待核实' : r.abv > 0 ? r.abv + '%' : '';
+    const role = i === 0 ? '首选' : r.abv >= 9 ? '想试重口味' : i === 1 ? '备选' : '换个口味';
+    return [role, r.menuIndex ? '#' + r.menuIndex : '', r.displayName,
+      strength, offerText(r), taste, r.abv >= 9 ? '度数较高，建议小杯尝试' : ''].filter(Boolean).join(' ');
+  });
+  if (lightStart) lines.unshift('想清爽开场，首选这杯。它在 6% 以内、能算人民币单价的清淡款里，每 100ml 最省。');
+  return [...lines, '口感按风格推测。想看全部可问「逐款介绍」。'].join('\n');
 }

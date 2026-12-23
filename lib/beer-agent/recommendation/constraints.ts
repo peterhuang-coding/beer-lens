@@ -10,6 +10,33 @@ const STYLES: Record<string, RegExp> = {
   wheat: /wheat|hefe|witbier|小麦|白啤/i,
 };
 
+const IPA_NAME = /\b(?:neipa|dipa|tipa|ipa)\b|india\s+pale\s+ale|印度淡色艾尔/i;
+const NON_IPA_STYLE = /\bpale\s+ale\b|淡色艾尔|\bkolsch\b|科隆|\bschwarzbier\b|\bfarmhouse(?:\s+ale)?\b|\blager\b|\bpils(?:ner)?\b|拉格|皮尔森|皮尔斯|\bstout\b|\bporter\b|世涛|波特|\bwheat\b|\bhefe\b|\bwitbier\b|小麦|白啤|\bsour\b|\bgose\b|\blambic\b|酸啤|古斯/i;
+
+function normalizeStyleText(text: string): string {
+  return text.normalize('NFKD').replace(/\p{M}/gu, '');
+}
+
+/** Strict menu-name evidence: haze alone is insufficient, and explicit non-IPA qualifiers win over regional words. */
+export function isIPAStyleText(text: string): boolean {
+  const value = normalizeStyleText(text);
+  if (IPA_NAME.test(value)) return true;
+  if (NON_IPA_STYLE.test(value)) return false;
+  // Preserve the legacy shorthand for a bare West Coast menu label.
+  return /西海岸/i.test(value);
+}
+
+function matchesCandidateStyle(style: string, candidate: CandidateFacts): boolean {
+  if (style === 'IPA') {
+    const explicitStyle = candidate.style?.trim() ?? '';
+    if (explicitStyle && !IPA_NAME.test(normalizeStyleText(explicitStyle)) && NON_IPA_STYLE.test(normalizeStyleText(explicitStyle))) {
+      return false;
+    }
+    return isIPAStyleText(explicitStyle) || isIPAStyleText(candidate.displayName);
+  }
+  return STYLES[style].test(`${candidate.style ?? ''} ${candidate.displayName}`);
+}
+
 // Opposite bitterness preferences replace one another across turns.
 const BITTERNESS_CONSTRAINTS = new Set(['不苦', '想喝苦', '不怕苦']);
 
@@ -118,7 +145,6 @@ export function mergeConstraints(previous: string[], current: string[]): string[
 }
 
 export function constraintFailures(candidate: CandidateFacts, constraints: string[]): string[] {
-  const text = `${candidate.style ?? ''} ${candidate.displayName}`;
   const failures: string[] = [];
   // OCR may say "unknown" while the row itself shows ¥. Use the same visible-
   // symbol inference as offerText; a genuinely symbol-less row stays unknown
@@ -127,7 +153,7 @@ export function constraintFailures(candidate: CandidateFacts, constraints: strin
     failures.push('币种不是已确认人民币，无法确认符合人民币预算');
   }
   const requestedStyles = constraints.filter(c => STYLES[c]);
-  if (requestedStyles.length && !requestedStyles.some(s => STYLES[s].test(text))) failures.push(`不符合要求的风格：${requestedStyles.join('或')}`);
+  if (requestedStyles.length && !requestedStyles.some(s => matchesCandidateStyle(s, candidate))) failures.push(`不符合要求的风格：${requestedStyles.join('或')}`);
   for (const c of constraints) {
     if (/^(?:aroundVolumeMl|volumeMl|minVolumeMl|maxVolumeMl):/.test(c) && c !== 'volumeMl:any') {
       const value = Number(c.split(':')[1]);
@@ -135,7 +161,10 @@ export function constraintFailures(candidate: CandidateFacts, constraints: strin
       if (volume == null || !Number.isFinite(volume) || volume <= 0) failures.push('容量未知，无法确认是否符合要求');
       else if (c.startsWith('maxVolumeMl:') ? volume > value : c.startsWith('minVolumeMl:') ? volume < value : volume !== value) failures.push('容量不符合要求');
     }
-    if (c.startsWith('excludeStyle:') && STYLES[c.slice(13)]?.test(text)) failures.push('属于排除的风格');
+    if (c.startsWith('excludeStyle:')) {
+      const style = c.slice(13);
+      if (STYLES[style] && matchesCandidateStyle(style, candidate)) failures.push('属于排除的风格');
+    }
     if (c.startsWith('maxPrice:')) {
       const max = Number(c.slice(9));
       if (candidate.price == null || candidate.price <= 0) failures.push('价格未知，无法确认是否符合预算');

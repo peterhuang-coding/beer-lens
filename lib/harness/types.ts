@@ -38,6 +38,7 @@ export type SkillId =
  * having to rebuild anything.
  */
 export interface SkillContext {
+  signal?: AbortSignal;
   request: import("../beer-agent/dialog-types.ts").BeerDialogRequest;
   userId: string;
   conversationId: string;

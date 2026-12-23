@@ -155,6 +155,12 @@ npm run skill:decide -- --input skills/beer-lens/examples/menu.json
 
 公共评分查询属于可选证据；无法访问时仍应依据菜单价量和用户约束完成可解释的降级回答。
 
+### 用本机识别酒单
+
+macOS 上安装 Xcode 命令行工具和项目依赖后，运行 `npm run ocr:build`。在 `.env.local` 设置 `BEER_WEB_MENU_LOCAL_ONLY=1`，再启动 Web 服务。打开 `/chat` 上传 `public/images/tap-list.jpg`，接着可以问「预算 90 元，只喝 IPA，哪款最划算」「改成 80 元呢」或「逐款介绍」。
+
+本机识别适合中英双语、分格清晰、标有度数、人民币价格和毫升数的酒头牌。编号和价量等读数需要交叉核对。仅在本机识别时，图片无法读清会提示补拍。未开启此选项时，识别不足会按现有配置调用视觉服务。该选项只管 Web 酒单图片，文字路由、单瓶酒标和飞书配置各自独立。
+
 ### 运行完整开发项目
 
 需要 **Node.js 22.19+**、npm 和 **Python 3.9+**（SQLite 查询使用）。

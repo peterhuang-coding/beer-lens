@@ -46,7 +46,7 @@ export function listEnabledSkillIds(): SkillId[] {
 
 export type InvokeError = {
   ok: false;
-  error: "unknown_skill" | "skill_disabled" | "skill_failed";
+  error: "unknown_skill" | "skill_disabled" | "skill_failed" | "image_timeout";
   /** Count preserves failure diagnostics without exposing provider response bodies. */
   error_count?: number;
   skill: SkillId;

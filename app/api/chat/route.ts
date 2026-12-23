@@ -1,3 +1,4 @@
+import { runWebMenuImage } from "@/lib/harness/web-image-budget";
 import { resolveWebIdentity } from "@/lib/beer-agent/web-identity";
 /**
  * POST /api/chat — harness chat endpoint.
@@ -30,7 +31,7 @@ import { invokeSkill, listEnabledSkillIds } from "@/lib/harness/router";
 // any rule lookup or skill invocation. Without this, listSkills() returns
 // an empty array and every prompt would fall through to the LLM.
 import "@/lib/harness/skill-registry";
-import type { SkillContext, AgentReply } from "@/lib/harness/types";
+import type { SkillId, SkillContext, AgentReply } from "@/lib/harness/types";
 import { buildReplyComposerMessages } from "@/lib/harness/llm/prompts/reply-composer";
 import { OpenAICompatibleProvider, streamToAsyncIterable } from "@/lib/harness/llm/openai-compatible";
 import { loadLLMConfig } from "@/lib/harness/llm/config";
@@ -255,10 +256,10 @@ export async function POST(request: Request): Promise<Response> {
           params,
           _trace_ctx: { root_ts: t0, parent_ts: null },
           // Forward skill progress (vision OCR etc.) to the client so the
-          // 60-80s image analysis isn't silent.
+          // user sees which stage is running.
           onProgress: (evt) => {
             const messages: Record<string, string> = {
-              vision: "🔍 正在识别图片（分类+OCR+质量，约 1-2 分钟）…",
+              vision: "正在识别酒单文字和价格…",
               ocr: "📝 正在抽取文本…",
               recommendation: "🧠 正在生成推荐…",
             };
@@ -314,10 +315,14 @@ export async function POST(request: Request): Promise<Response> {
           controller.close();
           return;
         }
-        const result = await invokeSkill(skill_id as never, ctx);
+        const result = imageDataUrl && skill_id === "menu_recommend"
+          ? await runWebMenuImage(ctx, t0, request.signal, input => invokeSkill("menu_recommend", input))
+          : await invokeSkill(skill_id as SkillId, ctx);
         if (!result.ok) {
           controller.enqueue(
-            sseEvent("error", { code: result.error, message: result.message }),
+            sseEvent("error", { code: result.error, message: imageDataUrl && skill_id === "menu_recommend" && result.error === "skill_failed"
+              ? "这张酒单没能识别成功。请拍近一些，或直接粘贴酒名、价格和容量。"
+              : result.message }),
           );
           controller.enqueue(sseEvent("done", { skill_id, latency_ms: Date.now() - t0 }));
           appendStage(t0, null, "chat", {
@@ -337,37 +342,6 @@ export async function POST(request: Request): Promise<Response> {
         }
 
         const skillReply: AgentReply = result;
-
-        // Harness chat previously invoked the skill directly and never wrote
-        // short-term memory, so an image turn could not be followed by a
-        // menu question. Persist the full scored menu under the same web
-        // user+conversation; the next turn's recommend skill will read it.
-        if (skill_id === "menu_recommend" && result.candidates.length > 0) {
-          try {
-            const { updateShortTermMemory } = await import("@/lib/beer-agent/memory/short-term");
-            await updateShortTermMemory(ctx.request, {
-              reply: result.reply,
-              candidates: result.candidates,
-              picks: result.picks,
-              traceId: ctx.request.turnId,
-              turnId: ctx.request.turnId,
-              profileSummary: result.profileSummary ?? "",
-              intentResult: {
-                intents: [{ intent: "menu_recommend", confidence: 0.9, slots: {} }],
-                intent: "menu_recommend",
-                confidence: 0.9,
-                slots: {},
-                missingInfo: [],
-                routeReason: "harness image turn",
-                source: "rule",
-                isMultiIntent: false,
-              },
-              memoryDelta: { wroteShortTerm: true, wroteEpisodic: false, updatedProfile: false, notes: [] },
-            } as any);
-          } catch (error) {
-            console.warn("[chat] short-term menu write failed:", error);
-          }
-        }
 
         // post-skill hook: rule transform_reply may rewrite the user-visible
         // text. Annotations accumulate onto the SSE result payload so the
@@ -394,19 +368,24 @@ export async function POST(request: Request): Promise<Response> {
         // render beer cards (labelImage + brewery + score) instead of just
         // text. Backwards compatible: any client that ignores "result" still
         // gets the full delta text below.
-        const enrichedCandidates = (skillReply.candidates ?? []).map((c) =>
-          enrichCandidateWithLabel(c as unknown as Record<string, unknown>),
-        );
-        // For recommend-style replies on image-attached requests, also emit a
-        // "menu image" hint so the UI can render a small tap-list illustration
-        // when no per-beer labels are available. Text-only requests never get
-        // it — a fake "现场酒单" photo next to a text reply breaks trust.
+        const enrichedCandidates = (skillReply.candidates ?? []).map((c) => {
+          if (skill_id !== "menu_recommend" && skill_id !== "follow_up_filter") {
+            return enrichCandidateWithLabel(c as unknown as Record<string, unknown>);
+          }
+          // Use the same dated, version-aware rating as the written menu.
+          // A name-only cache hit must not add a score, link or label.
+          const rating = c.dossier?.rating?.usable ? c.dossier.rating : null;
+          return {
+            ...c,
+            untappdScore: rating?.value.score ?? null,
+            untappdRatingCount: rating?.value.count ?? null,
+            ratingCheckedAt: rating?.checkedAt ?? null,
+            untappdUrl: rating?.url ?? null,
+            labelImage: rating ? c.labelImage : null,
+          };
+        });
         const hasLabels = enrichedCandidates.some((c) => (c as { labelImage?: string | null }).labelImage);
-        const menuImage =
-          skill_id === "menu_recommend" && imageDataUrl
-            ? imageDataUrl
-            : undefined;
-        const scoredCount = (skillReply.candidates ?? []).filter(
+        const scoredCount = enrichedCandidates.filter(
           (c: unknown) => (c as { untappdScore?: number | null }).untappdScore != null,
         ).length;
         thinkingSteps.push(
@@ -428,22 +407,17 @@ export async function POST(request: Request): Promise<Response> {
             explorePick: emptyPick,
             avoidOrCaution: emptyPick,
           };
+          // Budget changes can be routed to menu_recommend but reuse the
+          // current menu. Write once, after post-processing, using the actual intent.
           await updateShortTermMemory(
-            {
-              channel: "web",
-              userId: identity.userId,
-              conversationId,
-              turnId: `t_${t0.toString(36)}`,
-              messages: [{ role: "user", content: message }],
-              image: ctx.request.image,
-            } as never,
+            ctx.request,
             {
               traceId: String(t0),
               turnId: ctx.request.turnId,
               candidates: skillReply.candidates ?? [],
               picks: safePicks,
               reply: skillReply.reply,
-              intentResult: { intent: skill_id },
+              intentResult: { intent: skillReply.skillId === "follow-up-filter" ? "follow_up_filter" : skill_id },
             } as never,
           );
         } catch (err) {
@@ -457,7 +431,6 @@ export async function POST(request: Request): Promise<Response> {
             candidates: enrichedCandidates,
             picks: skillReply.picks,
             profileSummary: skillReply.profileSummary ?? "",
-            menuImage,
             hasLabels,
           }),
         );
@@ -478,7 +451,7 @@ export async function POST(request: Request): Promise<Response> {
         // 30-60s on a 200-token wrapper pass and the skill's own reply is
         // already a polished line. Opt back in via LLM_COMPOSE_REPLY=1 if
         // you need the composer for a specific skill.
-        const useComposer = process.env.LLM_COMPOSE_REPLY === "1";
+        const useComposer = !imageDataUrl && process.env.LLM_COMPOSE_REPLY === "1";
         const composerStream = useComposer ? await tryCompose(message, skill_id, skillReply) : null;
         if (composerStream) {
           for await (const delta of composerStream) {

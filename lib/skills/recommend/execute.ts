@@ -7,7 +7,7 @@ import { originBenchmarkIntent } from "../../agent/skill-routing.ts";
 import { extractConstraints, mergeConstraints } from "../../beer-agent/recommendation/constraints.ts";
 import { parseMenuInput, inferStyle, hasNamedMenuItems, parseOrdinalReference } from "../../beer-agent/recommendation/menu-input.ts";
 import { recommendFromCandidates } from "../../beer-agent/recommendation/decision.ts";
-import { buildImageReply, wantsFullMenuList } from "../../beer-agent/recommendation/reply-builder.ts";
+import { buildImageReply, wantsFullMenuList, isGenericImageRequest } from "../../beer-agent/recommendation/reply-builder.ts";
 import type { ScoredCandidate } from "../../beer-agent/recommendation/types.ts";
 import { formatImageCoverageNote } from "../../beer-agent/menu-coverage.ts";
 import { readShortTermMemory } from "../../beer-agent/memory/short-term.ts";
@@ -29,7 +29,9 @@ async function finish(ctx: AgentContext, candidates: BeerCandidate[], requestTex
   return {
     skillId: newMenu ? "recommend" : "follow-up-filter",
     ...recommendFromCandidates(candidates, profile, constraints, memoryEnabled, requestText, {
-      initialMenu, compact: ctx.channel === "feishu",
+      initialMenu: ctx.channel === "web" && requestText.trim() ? wantsFullMenuList(requestText) : initialMenu,
+      compact: ctx.channel === "feishu" || ctx.channel === "web",
+      web: ctx.channel === "web",
     }),
     profileSummary: profile?.summary ?? "",
     errors: [],
@@ -38,7 +40,25 @@ async function finish(ctx: AgentContext, candidates: BeerCandidate[], requestTex
 
 async function handleImage(ctx: AgentContext): Promise<SkillResult> {
   try {
-    const { runImagePipeline } = await import("@/lib/beer-agent/provider");
+    const { runImagePipeline, runLocalMenuKnowledge } = await import("@/lib/beer-agent/provider");
+    if (ctx.channel === "web") {
+      const { readLocalTapBoard } = await import("../../beer-agent/local-tap-board.ts");
+      ctx.onProgress?.({ type: "stage_start", stage: "ocr" });
+      const rows = await readLocalTapBoard(ctx.imageDataUrl!, ctx.signal);
+      throwIfTurnExpired({ signal: ctx.signal });
+      if (rows.length) {
+        const local = await runLocalMenuKnowledge(rows, { onProgress: ctx.onProgress, signal: ctx.signal });
+        const result = await finish(ctx, local.candidates, ctx.lastUserText, true);
+        result.reply += "\n本机从图中读到 " + rows.length + " 款，仅比较读清的酒款。";
+        return result;
+      }
+      if (process.env.BEER_WEB_MENU_LOCAL_ONLY === "1") {
+        return {
+          skillId: "recommend", candidates: [], picks: emptyPicks(), errors: [], profileSummary: "",
+          reply: "本机没能可靠读出这张新酒单。请靠近拍清编号、价格和容量，或粘贴酒单文字。当前仅在本机识别。",
+        };
+      }
+    }
     const resolved = resolveImageCall();
     // Legacy keeps its existing guard verbatim; package mode is already
     // fail-closed (AUTH) when the package key is missing.
@@ -52,7 +72,7 @@ async function handleImage(ctx: AgentContext): Promise<SkillResult> {
     // whole-menu requests and no-match/clarification replies stay verbatim.
     const requestText = ctx.lastUserText;
     const result = await finish(ctx,pipeline.candidates,requestText,true,wantsFullMenuList(requestText));
-    if (result.candidates.length > 0) {
+    if (result.candidates.length > 0 && !(ctx.channel === "web" && isGenericImageRequest(requestText))) {
       result.reply = buildImageReply(
         result.candidates as unknown as ScoredCandidate[],
         result.picks,

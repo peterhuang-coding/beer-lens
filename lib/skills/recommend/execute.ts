@@ -55,7 +55,7 @@ async function handleImage(ctx: AgentContext): Promise<SkillResult> {
       if (process.env.BEER_WEB_MENU_LOCAL_ONLY === "1") {
         return {
           skillId: "recommend", candidates: [], picks: emptyPicks(), errors: [], profileSummary: "",
-          reply: "本机没能可靠读出这张新酒单。请靠近拍清编号、价格和容量，或粘贴酒单文字。当前仅在本机识别。",
+          reply: "本机没能可靠读出这张新酒单。请靠近拍清编号、价格和容量，或粘贴酒单文字。这次没有切换酒单，继续追问会沿用上次成功读到的内容。",
         };
       }
     }

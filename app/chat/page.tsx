@@ -1,3 +1,4 @@
+import sample from "../../docs/test-results/2026-12-10-untappd-coverage/current-menu-candidates.json";
 import ChatBox from "./_components/ChatBox";
 import ExamplesPanel from "./_components/ExamplesPanel";
 import Nav from "../_components/Nav";
@@ -5,9 +6,15 @@ import Nav from "../_components/Nav";
 export const dynamic = "force-dynamic";
 
 export default function ChatPage() {
+  const localMenu = process.env.BEER_WEB_MENU_LOCAL_ONLY === "1";
+  const missingText = process.env.BEER_TEXT_PROVIDER === "coding-plan" && !process.env.CODING_PLAN_API_KEY?.trim();
+  // Feed transcribed fields through the ordinary chat path, never the expected answers.
+  const demo = sample.candidates.map(r =>
+    `#${r.menuIndex}. ${r.displayName} | ${r.brewery} | ${r.style} ${r.abv}% ${r.volumeMl}ml ¥${r.price}`
+  ).join("\n");
   return (
     <main className="chat-main">
-      <Nav active="chat" rightLabel={`LLM · ${process.env.LLM_MODEL || "LLM_MODEL 未设置"}`} />
+      <Nav active="chat" rightLabel={missingText ? (localMenu ? "本机识别 · 通用问答未配置" : "通用问答未配置") : `LLM · ${process.env.LLM_MODEL || "LLM_MODEL 未设置"}`} />
 
       <style>{`
         .chat-main { background:#0f1115; color:#e8eaf0; min-height:100vh;
@@ -29,7 +36,7 @@ export default function ChatPage() {
       <header className="chat-header">
         <h1>💬 Beer Lens Chat</h1>
         <div className="chat-meta">
-          POST <code>/api/chat</code> · SSE stream · LLM routes to 8 builtin skills
+          {localMenu ? "本机识别酒单，按编号追问酒厂、度数、口味和价格。酒花与评分仅引用已核实的资料。" : "POST /api/chat · SSE stream"}
         </div>
       </header>
 
@@ -39,7 +46,7 @@ export default function ChatPage() {
             <b>📷 拍张酒单</b>,或者说一句「推荐一款不苦的 IPA」——我帮你挑今天该喝的那杯。
             没喝过的酒我会直说「数据不足」,不编分。
           </div>
-          <ChatBox />
+          <ChatBox demo={demo} />
         </div>
         <div className="chat-side-col">
           <ExamplesPanel />

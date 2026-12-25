@@ -373,7 +373,7 @@ function normalizeBeer(datum: MenuBeerDatum): NormBeer | null {
   };
 }
 
-function normalizeMemory(memory: MenuMemoryLike | null | undefined): {
+export function normalizeMemory(memory: MenuMemoryLike | null | undefined): {
   beers: NormBeer[];
   source: string;
   createdDate: string | null;

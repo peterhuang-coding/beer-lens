@@ -184,7 +184,12 @@ export async function POST(request: Request): Promise<Response> {
     const stream = new ReadableStream<Uint8Array>({
       start(controller) {
         controller.enqueue(
-          sseEvent("error", { code: routeRes.reason, message: routeRes.message }),
+          sseEvent("error", { code: routeRes.reason, message: {
+            config: "通用问题分类服务未配置。请试试按酒单编号提问，或直接说预算和口味。",
+            upstream: "问题分类服务暂不可用，请稍后再试。",
+            parse: "无法解析问题分类结果，请换一种问法。",
+            unknown_skill: "当前没有可处理这类问题的功能。",
+          }[routeRes.reason] }),
         );
         controller.enqueue(
           sseEvent("done", { skill_id: "none", latency_ms: Date.now() - t0 }),
@@ -419,6 +424,9 @@ export async function POST(request: Request): Promise<Response> {
               reply: skillReply.reply,
               intentResult: { intent: skillReply.skillId === "follow-up-filter" ? "follow_up_filter" : skill_id },
             } as never,
+            typeof skillReply.data?.focusId === "string" && typeof skillReply.data?.menuTrace === "string"
+              ? { candidateId: skillReply.data.focusId, traceId: skillReply.data.menuTrace }
+              : undefined,
           );
         } catch (err) {
           console.warn("[chat] stm write failed:", err);
@@ -480,7 +488,7 @@ export async function POST(request: Request): Promise<Response> {
         controller.enqueue(
           sseEvent("error", {
             code: "internal",
-            message: String((err as Error).message ?? err),
+            message: "本地处理出错，请稍后再试。",
           }),
         );
         controller.enqueue(sseEvent("done", { skill_id, latency_ms: Date.now() - t0 }));

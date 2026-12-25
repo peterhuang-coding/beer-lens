@@ -88,18 +88,19 @@ const QUICK_PROMPTS = [
   "我想喝点不苦的拉格",
   "推荐一款 NEIPA",
   "什么是 NEIPA?",
+  "8 号用什么酒花？",
+  "这款评分多少？",
 ];
 
-// 3 test images copied into public/test-assets/. These mirror the
-// quick-pick buttons in /debug Tester so /chat and /debug share the
-// same regression cases.
+// Use the same local upload flow for both readable and low-resolution boards.
 const QUICK_IMAGES: Array<{ id: string; path: string; label: string; defaultQuery: string }> = [
-  { id: "menu-el-nido", path: "/test-assets/menu-el-nido.png", label: "酒单 (El Nido)", defaultQuery: "这酒单帮我挑一杯 IPA,不要太苦" },
+  { id: "tap-list", path: "/images/tap-list.jpg", label: "实拍酒单", defaultQuery: "看看这张图" },
+  { id: "menu-el-nido", path: "/test-assets/menu-el-nido.png", label: "低清酒单（测试拒识）", defaultQuery: "这酒单帮我挑一杯 IPA,不要太苦" },
   { id: "can-monkish-la-love", path: "/test-assets/can-monkish-la-love.png", label: "LA LOVE 罐", defaultQuery: "这瓶是什么酒?" },
   { id: "marketing-lunch-dinner", path: "/test-assets/marketing-lunch-dinner.png", label: "Lunch + Dinner 营销卡", defaultQuery: "Lunch 和 Dinner 哪个适合我?我不爱苦" },
 ];
 
-export default function ChatBox() {
+export default function ChatBox({ demo }: { demo?: string }) {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "welcome",
@@ -269,7 +270,8 @@ export default function ChatBox() {
           } else if (evt.event === "result" && evt.data) {
             setResults((prev) => ({ ...prev, [assistantId]: evt.data as ResultPayload }));
           } else if (evt.event === "error" && evt.data) {
-            const errText = `⚠️ ${(evt.data as { message?: string }).message ?? "unknown"}`;
+            const failure = evt.data as { code?: string; message?: string };
+            const errText = `⚠️ ${failure.message ?? "请求失败"}${failure.code ? " · " + failure.code : ""}`;
             setMessages((prev) =>
               prev.map((m) => (m.id === assistantId ? { ...m, text: m.text + errText } : m)),
             );
@@ -385,6 +387,9 @@ export default function ChatBox() {
         {quickOpen ? (
           <>
             <div className="quick-row">
+              {demo && <button type="button" disabled={busy || !!attachment}
+                title="发送 12 月 8 日的 14 款酒单文字，替换当前酒单。可追问「8 号用什么酒花？」"
+                onClick={() => send(demo)}>载入 14 款示例酒单（文字）</button>}
               {QUICK_PROMPTS.map((p) => (
                 <button key={p} disabled={busy} onClick={() => send(p)}>
                   {p}

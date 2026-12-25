@@ -16,7 +16,9 @@ import { listSkills } from "./router.ts";
 import type { SkillId } from "./types.ts";
 import type { RouteDecision } from "./llm/prompts/intent-classifier.ts";
 import { appendStage } from "./trace-buffer.ts";
-import { knowledgeFollowUpIntent, originBenchmarkIntent } from "../agent/skill-routing.ts";
+import { isMenuQuestion, knowledgeFollowUpIntent, originBenchmarkIntent } from "../agent/skill-routing.ts";
+
+import { isSingleMenuPrice } from "../skills/beer-knowledge/menu-price.ts";
 
 interface Rule {
   skill: SkillId;
@@ -153,6 +155,8 @@ export function keywordRoute(
   const priority: Array<[SkillId,RegExp | ((message:string)=>boolean)]> = [
     ['follow_up_filter', /^(?:请|帮我)?(?:逐款介绍|展开全部|完整酒单|全部列出来)[。！？!?\s]*$/],
     ['memory_correction',/更正|纠正|记错了|(?:上次|前面|之前).*错了|不是这个口味是|不对.*(?:更爱|喜欢|口味)|改成.*(?:喜欢|偏好)|其实.*(?:喜欢|不喜欢)|(?:请)?记住.*(?:喜欢|不喜欢|偏好)|(?:重置|清空|清理|删除).*(?:记录|偏好|画像)/],
+    ["menu_recommend", /^(?:请|帮我|我)?(?:推荐|想要|想喝|想找|要一杯|来一杯).*口感/],
+    ["beer_knowledge", message => isMenuQuestion(message) || (!message.startsWith("第") && isSingleMenuPrice(message))],
     ['follow_up_filter',(message) => /^(?:(?:不要|不选|排除|跳过|别选)\s*)?(?:(?:菜单|酒单)\s*)?第\s*(?:\d+|[一二三四五六七八九十]+)\s*(?:款|个|杯|号)?(?:怎么样|如何|呢|的)?(?:评分|酒精度|苦度|价格|多少钱|好喝)?/.test(message)
       && !(enabledIds.has("beer_knowledge") && knowledgeFollowUpIntent(message, hasActiveMenu))],
     ['menu_recommend',/^(?:预算|容量|ABV|酒精度|IBU|苦度)\s*(?:改成|改为|改到|调整到|调整为|放宽到|提高到|不超过|最多|为|是)?\s*(?:不超过|最多)?\s*[¥￥]?\s*\d|^(?:只要|只想喝|容量不限|不限容量|两种容量都接受)/i],

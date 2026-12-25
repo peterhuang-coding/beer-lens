@@ -11,7 +11,7 @@ type StyleSeed = StyleKnowledge & { aliases: string[] };
 const STYLES: StyleSeed[] = [
   { style: "Dubbel", aliases: ["belgian dubbel"], intensity: 4, summary: "通常以焦糖、深色水果和麦芽甜感为主，酒精感可能比入口印象更明显。" },
   { style: "West Coast IPA", aliases: ["西海岸 ipa", "west coast double ipa", "west coast triple ipa"], intensity: 3, summary: "通常偏干爽，突出柑橘、松脂等酒花气息与较清晰苦感；具体酒花仍以款级来源为准。" },
-  { style: "Hazy IPA", aliases: ["new england ipa", "neipa", "hazy ipa (neipa)", "double new england / hazy ipa", "triple new england / hazy ipa", "imperial / double new england / hazy ipa", "imperial oat cream ipa"], intensity: 3, summary: "通常酒体较柔、苦感相对收敛，常见热带水果或柑橘方向；浑浊外观不证明添加了水果。" },
+  { style: "Hazy IPA", aliases: ["new england ipa", "ipa - new england / hazy", "neipa", "hazy ipa (neipa)", "double new england / hazy ipa", "triple new england / hazy ipa", "imperial / double new england / hazy ipa", "imperial oat cream ipa"], intensity: 3, summary: "通常酒体较柔、苦感相对收敛，常见热带水果或柑橘方向；浑浊外观不证明添加了水果。" },
   { style: "IPA", aliases: ["american ipa", "session ipa", "double ipa", "triple ipa", "ddh ipa", "kveik ipa"], intensity: 3, summary: "通常以酒花香气和苦度为主线，但不同分支的干爽度、酒体和酒精强度差异很大。" },
   { style: "West Coast Pilsner", aliases: [], intensity: 2, summary: "通常兼具拉格的干爽脆感与更明显的酒花表达，可能带柑橘或松脂方向；不是本款具体风味断言。" },
   { style: "German Pilsner", aliases: ["german pils", "pilsner", "pils"], intensity: 1, summary: "通常干爽清脆，带谷物、草本或辛香酒花方向，适合作为清爽开场。" },
@@ -43,6 +43,19 @@ function key(value: string): string {
 const EXACT = new Map<string, StyleSeed>();
 for (const seed of STYLES) {
   for (const name of [seed.style, ...seed.aliases]) EXACT.set(key(name), seed);
+}
+
+/** Definition questions require an exact alias. “Some Brewery IPA” is not a style name. */
+export function answerStyleDefinition(text: string): string | null {
+  const query = text.trim().replace(/[?？。!！]+$/, "");
+  const comparison = query.match(/^(?:什么是\s*)?(NEIPA|新英格兰IPA|Hazy IPA)\s*[?？,，]?\s*(?:和|跟|与)\s*(?:普通|传统)?\s*IPA\s*(?:有)?(?:什么)?区别$/i);
+  if (comparison) return "NEIPA（新英格兰 IPA）是 IPA 的一个分支，通常酒体更柔和，果香突出，苦感较收敛。普通 IPA 的范围更广，西海岸等风格常有更明显的苦味和干爽收口。怕苦可先试 NEIPA，具体仍看酒款。";
+  const term = query.match(/^什么是\s*(.+)$/)?.[1] ?? query.match(/^(.+?)\s*是什么$/)?.[1];
+  if (!term) return null;
+  const found = EXACT.get(key(term));
+  if (!found) return null;
+  const title = /^neipa$/i.test(term.trim()) ? "NEIPA（新英格兰 IPA，常叫浑浊 IPA）" : found.style;
+  return `${title} · 风格通识\n${found.summary}`;
 }
 
 const CONTAINED = [...EXACT.entries()].sort((a, b) => b[0].length - a[0].length);

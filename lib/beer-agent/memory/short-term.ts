@@ -97,6 +97,8 @@ export async function readShortTermMemory(
 export async function updateShortTermMemory(
   request: BeerDialogRequest,
   response: BeerDialogResponse,
+  // Web knowledge turns can move the focus without fabricating a new pick.
+  focus?: { traceId: string; candidateId: string },
 ): Promise<void> {
   const dirPath = path.join(process.cwd(), "data", "memory", "short-term");
   await mkdir(dirPath, { recursive: true });
@@ -185,7 +187,17 @@ export async function updateShortTermMemory(
     }
   }
 
-  if (!newMenu || acceptedNewMenu) {
+  if (response.intentResult.intent === "beer_knowledge") {
+    // A question about a style is not a preference. Only apply the focus
+    // to the same menu that the skill saw before acquiring this write lock.
+    if (focus && memory.lastMenu?.traceId === focus.traceId) {
+      const matches = memory.lastMenu.candidates.filter(c => c.candidateId === focus.candidateId);
+      if (matches.length === 1) {
+        const { candidateId, displayName, brewery } = matches[0];
+        memory.activeBeer = { candidateId, displayName, brewery };
+      }
+    }
+  } else if (!newMenu || acceptedNewMenu) {
     const newConstraints = extractConstraints(acceptedNewMenu && !request.image && hasNamedMenuItems(parsedInput.items) ? parsedInput.requestText : lastUserText);
     memory.currentConstraints = mergeConstraints(acceptedNewMenu ? [] : memory.currentConstraints ?? [], newConstraints);
   }

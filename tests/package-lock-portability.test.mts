@@ -21,7 +21,7 @@ const PUBLIC_REGISTRY_HOST = 'registry.npmjs.org';
 // The original guard covered 48 vendor-origin + 132 already-public tarballs.
 // The Anthropic SDK adds eight public-registry packages; update this count
 // intentionally whenever the pinned dependency set changes.
-const EXPECTED_RESOLVED_COUNT = 188;
+const EXPECTED_RESOLVED_COUNT = 199;
 
 interface LockPackage {
   version?: string;

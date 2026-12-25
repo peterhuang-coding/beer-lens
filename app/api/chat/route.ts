@@ -1,3 +1,5 @@
+import type { RouteLLMResult } from "@/lib/harness/router-llm";
+import { planMenu } from "@/lib/web-v2/planner";
 import { runWebMenuImage } from "@/lib/harness/web-image-budget";
 import { resolveWebIdentity } from "@/lib/beer-agent/web-identity";
 /**
@@ -160,7 +162,13 @@ export async function POST(request: Request): Promise<Response> {
       decision: { from: "pre-route-rule", to: preRoute.action.skill_id, reason: preRoute.action.reason },
     });
   }
-  let routeRes = await routeByLLM(message, { root_ts: t0, parent_ts: null, hasImage: !!imageDataUrl });
+  const v2 = process.env.BEER_WEB_V2 === "1";
+  const plan = v2 && !imageDataUrl && preRoute.action?.kind !== "route_override"
+    ? await planMenu(message, conversationId, identity.userId, request.signal) : null;
+  let routeRes: RouteLLMResult = plan
+    ? { ok:true, source:plan.method === "model" ? "llm" : "rule",
+        decision:{skill_id:plan.id,params:{},reason:"web-v2/" + plan.method} }
+    : await routeByLLM(message, { root_ts: t0, parent_ts: null, hasImage: !!imageDataUrl });
   if (preRoute.action?.kind === "route_override") {
     routeRes = {
       ok: true,
@@ -258,7 +266,7 @@ export async function POST(request: Request): Promise<Response> {
           },
           userId: identity.userId,
           conversationId,
-          params,
+          params: v2 ? { ...params, webPlan: plan } : params,
           _trace_ctx: { root_ts: t0, parent_ts: null },
           // Forward skill progress (vision OCR etc.) to the client so the
           // user sees which stage is running.
@@ -427,6 +435,7 @@ export async function POST(request: Request): Promise<Response> {
             typeof skillReply.data?.focusId === "string" && typeof skillReply.data?.menuTrace === "string"
               ? { candidateId: skillReply.data.focusId, traceId: skillReply.data.menuTrace }
               : undefined,
+            v2 ? {plan, pair: Array.isArray(skillReply.data?.webPair) ? skillReply.data.webPair : undefined} : undefined,
           );
         } catch (err) {
           console.warn("[chat] stm write failed:", err);
@@ -459,7 +468,7 @@ export async function POST(request: Request): Promise<Response> {
         // 30-60s on a 200-token wrapper pass and the skill's own reply is
         // already a polished line. Opt back in via LLM_COMPOSE_REPLY=1 if
         // you need the composer for a specific skill.
-        const useComposer = !imageDataUrl && process.env.LLM_COMPOSE_REPLY === "1";
+        const useComposer = !plan && !imageDataUrl && process.env.LLM_COMPOSE_REPLY === "1";
         const composerStream = useComposer ? await tryCompose(message, skill_id, skillReply) : null;
         if (composerStream) {
           for await (const delta of composerStream) {

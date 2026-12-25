@@ -1,4 +1,6 @@
 /** Recommendation uses one constraint/decision path for images, text and follow-ups. */
+import { parseBoard } from "../../web-v2/state.ts";
+import type { Plan } from "../../web-v2/planner.ts";
 import type { AgentContext, SkillResult } from "@/lib/agent/types";
 import type { BeerCandidate } from "@/lib/beer-agent/types";
 import { VisionError, suggest as suggestVisionError } from "../../multimodal/index.ts";
@@ -120,7 +122,8 @@ async function handleFollowUp(ctx: AgentContext): Promise<SkillResult> {
 }
 
 async function handleText(ctx: AgentContext): Promise<SkillResult> {
-  const parsed = parseMenuInput(ctx.lastUserText);
+  const board = ctx.channel==="web" && process.env.BEER_WEB_V2==="1" ? parseBoard(ctx.lastUserText) : null;
+  const parsed = board ? {items:board, isMenu:true, requestText:""} : parseMenuInput(ctx.lastUserText);
   let items = parsed.items;
   if (parsed.isMenu && !items.length) return finish(ctx,[],parsed.requestText,true);
   if (!items.length) {
@@ -164,6 +167,18 @@ function isFollowUpRequest(text: string): boolean {
 
 export async function execute(ctx:AgentContext,_params:Record<string,unknown>):Promise<SkillResult> {
   if(ctx.hasImage&&ctx.imageDataUrl) return handleImage(ctx);
+  if (ctx.channel==="web" && process.env.BEER_WEB_V2==="1" && _params.webPlan) {
+    const plan = _params.webPlan as Plan;
+    if (plan.id==="menu_recommend") return handleText(ctx);
+    if (plan.turn) {
+      const current = await readShortTermMemory(ctx.conversationId, ctx.userId);
+      if (current?.lastMenu) {
+        const { respond } = await import("../../web-v2/respond.ts");
+        return respond(current,plan,ctx.lastUserText);
+      }
+    }
+    return handleFollowUp(ctx);
+  }
   const parsed=parseMenuInput(ctx.lastUserText);
   const stm=await readShortTermMemory(ctx.conversationId,ctx.userId);
   const hasMenu=(stm?.lastMenu?.candidates.length??0)>0;

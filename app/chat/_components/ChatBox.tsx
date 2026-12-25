@@ -100,7 +100,19 @@ const QUICK_IMAGES: Array<{ id: string; path: string; label: string; defaultQuer
   { id: "marketing-lunch-dinner", path: "/test-assets/marketing-lunch-dinner.png", label: "Lunch + Dinner 营销卡", defaultQuery: "Lunch 和 Dinner 哪个适合我?我不爱苦" },
 ];
 
-export default function ChatBox({ demo }: { demo?: string }) {
+function MenuAnswer({ text }: { text: string }) {
+  const index = text.indexOf("\n整单解读（共 ");
+  if (index < 0) return <div className="text">{text}</div>;
+  return <>
+    <div className="text">{text.slice(0, index)}</div>
+    <details className="full-menu">
+      <summary>逐款查看风味、价格和资料来源</summary>
+      <div className="text">{text.slice(index + 1)}</div>
+    </details>
+  </>;
+}
+
+export default function ChatBox({ demo, v2 }: { demo?: string; v2?: boolean }) {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "welcome",
@@ -351,7 +363,9 @@ export default function ChatBox({ demo }: { demo?: string }) {
         {messages.map((m) => (
           <div key={m.id} className={`bubble ${m.role}`}>
             <div className="role">{m.role === "user" ? "你" : "Beer Lens"}</div>
-            <div className="text">{m.text || (m.role === "assistant" ? "…" : "")}</div>
+            {v2 && m.role === "assistant" && m.text
+              ? <MenuAnswer text={m.text} />
+              : <div className="text">{m.text || (m.role === "assistant" ? "…" : "")}</div>}
             {m.attachment ? (
               <div className="attach-preview">
                 <img src={m.attachment.dataUrl} alt={m.attachment.name} />
@@ -420,6 +434,12 @@ export default function ChatBox({ demo }: { demo?: string }) {
         ) : null}
       </div>
 
+      {v2 && messages.length > 1 && !attachment && (
+        <div className="quick-row choices-v2" aria-label="接着问这张酒单">
+          {["怕苦，帮我挑一杯", "这两杯的差价和单位价", "预算降到八十，只要 IPA", "不限 IPA 了，清爽一点", "你推荐的这杯用了什么酒花？"].map(q =>
+            <button type="button" key={q} disabled={busy} onClick={() => send(q)}>{q}</button>)}
+        </div>
+      )}
       {attachment ? (
         <div className="attach-strip">
           <img src={attachment.dataUrl} alt={attachment.name} />
@@ -515,6 +535,9 @@ export default function ChatBox({ demo }: { demo?: string }) {
         .quick-row { display:flex; gap:6px; flex-wrap:wrap; }
         .quick-row button { background:#171a21; color:#9aa3b2; border:1px solid #2a2f3a; border-radius:6px; padding:4px 10px; font-size:11px; cursor:pointer; }
         .quick-row button:hover:not(:disabled) { background:#1f232c; color:#e8eaf0; }
+        .full-menu summary { cursor:pointer; color:#a1cfec; margin:10px 0; }
+        .full-menu .text { overflow-wrap:anywhere; }
+        .choices-v2 button { color:#e4d2ad; font-size:13px; padding:6px 10px; border-radius:14px; }
         .quick-row button:disabled { opacity:0.5; cursor:not-allowed; }
         .quick-imgs { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:6px 0; border-top:1px dashed #2a2f3a; border-bottom:1px dashed #2a2f3a; }
         .quick-imgs-label { font-size:10px; color:#9aa3b2; text-transform:uppercase; letter-spacing:0.6px; font-weight:600; }

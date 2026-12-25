@@ -44,9 +44,21 @@ export function listEnabledSkillIds(): SkillId[] {
 
 // ── Error shape returned by invokeSkill for disabled/unknown skills ──
 
+// Only allow known transport codes through to the client, never provider text.
+const knowledgeFailures = {
+  MENU_CONTEXT: ["menu_context", "无法读取本轮酒单资料，请重新发酒单。"],
+  SELECTION: ["text_unconfigured", "通用知识服务未配置。可以先发酒单，按编号问酒厂、度数、口感或预算。"],
+  AUTH: ["text_auth", "知识服务鉴权失败，请检查访问权限。"],
+  RATE_LIMIT: ["text_rate_limit", "知识服务当前限流，请稍后再试。"],
+  TIMEOUT: ["text_timeout", "本轮知识问答超时，未得到可靠答案。"],
+  NETWORK: ["text_network", "知识服务连接失败或上游暂不可用。"],
+  PARSE: ["text_parse", "知识服务返回格式异常，无法核实回答。"],
+} as const;
+type KnowledgeFailure = keyof typeof knowledgeFailures;
+
 export type InvokeError = {
   ok: false;
-  error: "unknown_skill" | "skill_disabled" | "skill_failed";
+  error: "unknown_skill" | "skill_disabled" | "skill_failed" | "image_timeout" | (typeof knowledgeFailures)[KnowledgeFailure][0];
   /** Count preserves failure diagnostics without exposing provider response bodies. */
   error_count?: number;
   skill: SkillId;
@@ -97,7 +109,14 @@ export async function invokeSkill(
   });
   try {
     const reply = await skill.invoke(ctx);
-    if (reply.errors?.length) return failure(reply.errors.length);
+    if (reply.errors?.length) {
+      const code = reply.data?.textFailure;
+      if (id === "beer_knowledge" && typeof code === "string" && Object.hasOwn(knowledgeFailures, code)) {
+        const [error, message] = knowledgeFailures[code as KnowledgeFailure];
+        return { ok: false, error, message, skill: id, error_count: reply.errors.length };
+      }
+      return failure(reply.errors.length);
+    }
     return { ...reply, ok: true };
   } catch {
     // Provider errors may include response bodies, URLs, or credentials.

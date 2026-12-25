@@ -155,6 +155,12 @@ npm run skill:decide -- --input skills/beer-lens/examples/menu.json
 
 公共评分查询属于可选证据；无法访问时仍应依据菜单价量和用户约束完成可解释的降级回答。
 
+### 用本机识别酒单
+
+macOS 上安装 Xcode 命令行工具和项目依赖后，运行 `npm run ocr:build`。在 `.env.local` 设置 `BEER_WEB_MENU_LOCAL_ONLY=1`，再启动 Web 服务。打开 `/chat` 上传 `public/images/tap-list.jpg`，接着可以问「预算 90 元，只喝 IPA，哪款最划算」「改成 80 元呢」或「逐款介绍」。
+
+本机识别适合中英双语、分格清晰、标有度数、人民币价格和毫升数的酒头牌。编号和价量等读数需要交叉核对。仅在本机识别时，图片无法读清会提示补拍。未开启此选项时，识别不足会按现有配置调用视觉服务。该选项只管 Web 酒单图片，文字路由、单瓶酒标和飞书配置各自独立。
+
 ### 运行完整开发项目
 
 需要 **Node.js 22.19+**、npm 和 **Python 3.9+**（SQLite 查询使用）。
@@ -166,7 +172,11 @@ npm ci
 cp .env.example .env.local
 ```
 
-在 `.env.local` 填写 `LLM_BASE_URL`、`LLM_API_KEY`、`LLM_MODEL`，用于聊天路由。知识与视觉 Skill 的现有调用还需要 `OPENROUTER_API_KEY`；视觉模型需支持图片输入。各入口的配置关系见 [模型配置](docs/development.md#模型配置)。
+在 `.env.local` 填写 `LLM_BASE_URL`、`LLM_API_KEY`、`LLM_MODEL`，用于聊天路由。知识与视觉 Skill 的现有调用默认还需要 `OPENROUTER_API_KEY`；视觉模型需支持图片输入。各入口的配置关系见 [模型配置](docs/development.md#模型配置)。
+
+可选：设置 `BEER_VISION_PROVIDER=coding-plan` 并提供 `CODING_PLAN_API_KEY` 后，Agent 的菜单图片识别、意图选择和啤酒知识文本走固定包接口，不再需要 OpenRouter key；不设置时保持原有行为。也可显式设置 `BEER_VISION_PROVIDER=anthropic`，用官方 Anthropic SDK 和 `claude-opus-5` 仅处理 Agent 图片，或设置 `BEER_VISION_PROVIDER=deepseek` 并提供 `DEEPSEEK_API_KEY`，固定使用 `deepseek-flash`。这两种模式都必须另设 `BEER_TEXT_PROVIDER=coding-plan` 或 `openrouter`，不会把文本交给图片 provider，也不会自动回退供应商。
+
+这些选择只覆盖 Agent 链路，不影响 Web `/api/chat` 的 `LLM_*` 配置、旧 demo 或其他模块；无法识别的值会在发请求前失败。飞书长连接可按所选路由运行 `npm run feishu:check` 与 `npm run feishu:bot`，见 [集成说明](docs/integrations.md#飞书长连接试用入口)。配置就绪不代表凭据、长连接或图片质量已通过验证；真实 API 调用可能计费并把所提交图片传给对应提供者。Anthropic 路径目前只有合成离线测试，DeepSeek 实测按验收记录单独判断，均不能据此宣称飞书客户端结果已通过。
 
 ```bash
 npm run dev

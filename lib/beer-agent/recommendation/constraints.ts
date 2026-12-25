@@ -1,4 +1,6 @@
-type CandidateFacts = { currency?: string; displayName: string; style?: string; price?: number | null; volumeMl?: number | null; abv?: number; ibu?: number | null };
+import { normalizedCurrency } from './currency.ts';
+
+type CandidateFacts = { riskFlags?: string[]; currency?: string; evidence?: Array<{ summary?: string }>; displayName: string; style?: string; price?: number | null; volumeMl?: number | null; abv?: number; ibu?: number | null };
 
 const STYLES: Record<string, RegExp> = {
   IPA: /\b(?:neipa|ipa)\b|浑浊|西海岸|印度淡色/i,
@@ -7,6 +9,36 @@ const STYLES: Record<string, RegExp> = {
   sour: /sour|gose|berliner|lambic|酸啤|酸的|古斯/i,
   wheat: /wheat|hefe|witbier|小麦|白啤/i,
 };
+
+const IPA_NAME = /\b(?:neipa|dipa|tipa|ipa)\b|india\s+pale\s+ale|印度淡色艾尔/i;
+const NON_IPA_STYLE = /\bpale\s+ale\b|淡色艾尔|\bkolsch\b|科隆|\bschwarzbier\b|\bfarmhouse(?:\s+ale)?\b|\blager\b|\bpils(?:ner)?\b|拉格|皮尔森|皮尔斯|\bstout\b|\bporter\b|世涛|波特|\bwheat\b|\bhefe\b|\bwitbier\b|小麦|白啤|\bsour\b|\bgose\b|\blambic\b|酸啤|古斯/i;
+
+function normalizeStyleText(text: string): string {
+  return text.normalize('NFKD').replace(/\p{M}/gu, '');
+}
+
+/** Strict menu-name evidence: haze alone is insufficient, and explicit non-IPA qualifiers win over regional words. */
+export function isIPAStyleText(text: string): boolean {
+  const value = normalizeStyleText(text);
+  if (IPA_NAME.test(value)) return true;
+  if (NON_IPA_STYLE.test(value)) return false;
+  // Preserve the legacy shorthand for a bare West Coast menu label.
+  return /西海岸/i.test(value);
+}
+
+function matchesCandidateStyle(style: string, candidate: CandidateFacts): boolean {
+  if (style === 'IPA') {
+    const explicitStyle = candidate.style?.trim() ?? '';
+    if (explicitStyle && !IPA_NAME.test(normalizeStyleText(explicitStyle)) && NON_IPA_STYLE.test(normalizeStyleText(explicitStyle))) {
+      return false;
+    }
+    return isIPAStyleText(explicitStyle) || isIPAStyleText(candidate.displayName);
+  }
+  return STYLES[style].test(`${candidate.style ?? ''} ${candidate.displayName}`);
+}
+
+// Opposite bitterness preferences replace one another across turns.
+const BITTERNESS_CONSTRAINTS = new Set(['不苦', '想喝苦', '不怕苦']);
 
 /** Parse only the request, never the menu body. Tokens remain compatible with scoring. */
 export function extractConstraints(text: string): string[] {
@@ -21,7 +53,18 @@ export function extractConstraints(text: string): string[] {
     }
     result.push(exclude ? `excludeStyle:${style}` : style);
   }
-  if (/不(?:要太|喜欢|爱)?苦|不要苦|低苦|少苦|不想太苦/i.test(text)) result.push('不苦');
+  // “不怕苦” is acceptance of bitterness, while “怕苦” is the opposite.
+  // Keep bare “苦味重” on the legacy low-bitterness path, but not when it is
+  // explicitly the user's positive taste (“我喜欢苦味重的 IPA”).
+  const withoutNotAfraid = text.replace(/不怕(?:太)?苦/gi, '');
+  const likesBitter = /(?:(?<!不)喜欢(?:喝)?苦|(?<!不)爱(?:喝)?苦|(?<!不)想喝苦|(?<!不)想要苦)/i.test(text);
+  const lowBitter = /不太苦|不(?:要太|喜欢|爱)?苦|不要苦|低苦|少苦|不想太苦|怕苦|怕太苦|最不苦|受不了苦|不能接受苦|不想喝苦/i.test(withoutNotAfraid)
+    || (/苦味重/i.test(text) && !likesBitter && !/不怕|能接受/.test(text));
+  if (lowBitter) result.push('不苦');
+  else if (likesBitter) result.push('想喝苦');
+  else if (/不怕(?:太)?苦|(?<!不)能接受苦/.test(text)) result.push('不怕苦');
+  if (/85折|八五折|会员.*85|会员价/i.test(text)) result.push('localDiscount:0.85');
+  if (/杯子|杯.*15|再.*15|85折.*15/i.test(text)) result.push('cupDiscount:0.15');
   if (/清爽|轻盈|crisp/i.test(text)) result.push('crisp');
   if (/尝新|探索|特别|explore/i.test(text)) result.push('explore');
   if (/第一杯|开场/i.test(text)) result.push('第一杯');
@@ -54,7 +97,7 @@ export function extractConstraints(text: string): string[] {
   const range = text.match(/(?:ABV|酒精度)\s*(\d+(?:\.\d+)?)\s*[-~至到—]\s*(\d+(?:\.\d+)?)/i);
   if (range) result.push(`minAbv:${Number(range[1])}`, `maxAbv:${Number(range[2])}`);
   else {
-    const max = text.match(/(?:ABV|酒精度)\s*(?:改成|改为|调整到)?\s*(?:不超过|低于|最多|小于|低过)\s*(\d+(?:\.\d+)?)/i)
+    const max = text.match(/(?:ABV|酒精度)\s*(?:改成|改为|调整到)?\s*(?:不超过|低于|最多|最高|小于|低过)\s*(\d+(?:\.\d+)?)/i)
       ?? text.match(/(\d+(?:\.\d+)?)\s*%\s*(?:以下|以内)/i);
     if (max) result.push(`maxAbv:${Number(max[1])}`);
     else if (/低度|酒精度低|低酒精/i.test(text)) result.push('maxAbv:4.5');
@@ -76,9 +119,19 @@ export function extractConstraints(text: string): string[] {
     if (maxVolume) result.push(`maxVolumeMl:${Number(maxVolume[1])}`);
     if (minVolume) result.push(`minVolumeMl:${Number(minVolume[1])}`);
     if (!maxVolume && !minVolume) {
-      const volume = text.match(/(?:只要|只想喝|只喝|容量\s*(?:为|是|改[成为])?|改[成为]|换成)\s*(\d+(?:\.\d+)?)\s*(?:ml|毫升)\s*(左右|上下|附近)?/i)
+      // Around-volume wording keeps the numeric anchor: suffixes 左右/上下/附近 or
+      // prefixes 约/近似/接近 produce aroundVolumeMl:N. No invented tolerance, and
+      // it must never collapse to volumeMl:any like the previous suffix branch did.
+      // 想要 is a serving verb too (mid-sentence, e.g. 预算80，想要约300ml), and the
+      // lookbehind keeps unit-price 每100ml wording from becoming a serving token.
+      const volume = text.match(/(?:只要|只想喝|只喝|想要|容量\s*(?:改[成为](?:为)?)?|改[成为](?:为)?|换成)\s*(约|近似|接近)?\s*(?:为|是)?\s*(?<!每\s*)(\d+(?:\.\d+)?)\s*(?:ml|毫升)\s*(左右|上下|附近)?/i)
+        ?? text.match(/^\s*(约|近似|接近)?\s*(\d+(?:\.\d+)?)\s*(?:ml|毫升)\s*(左右|上下|附近)/i)
+        ?? text.match(/^\s*(约|近似|接近)\s*(\d+(?:\.\d+)?)\s*(?:ml|毫升)/i)
         ?? text.match(/^\s*(\d+(?:\.\d+)?)\s*(?:ml|毫升)\s*$/i);
-      if (volume) result.push(volume[2] ? 'volumeMl:any' : `volumeMl:${Number(volume[1])}`);
+      if (volume) {
+        const around = volume[3] !== undefined || (volume[2] !== undefined && volume[1] !== undefined);
+        result.push(around ? `aroundVolumeMl:${Number(volume[2] ?? volume[1])}` : `volumeMl:${Number(volume[2] ?? volume[1])}`);
+      }
     }
   }
   return [...new Set(result)];
@@ -86,25 +139,32 @@ export function extractConstraints(text: string): string[] {
 
 /** Current values replace the same kind of earlier constraint, instead of accumulating forever. */
 export function mergeConstraints(previous: string[], current: string[]): string[] {
-  const family = (c: string) => STYLES[c] || c.startsWith('excludeStyle:') ? 'style' : /^(?:min|max)Abv:/.test(c) ? 'abv' : /^(?:min|max)Ibu:/.test(c) ? 'ibu' : /^(?:min|max)Price:/.test(c) ? 'price' : /^(?:volumeMl|minVolumeMl|maxVolumeMl):/.test(c) ? 'volume' : c.startsWith('priceGoal:') ? 'priceGoal' : c.split(':')[0];
+  const family = (c: string) => STYLES[c] || c.startsWith('excludeStyle:') ? 'style' : BITTERNESS_CONSTRAINTS.has(c) ? 'bitterness' : /^(?:min|max)Abv:/.test(c) ? 'abv' : /^(?:min|max)Ibu:/.test(c) ? 'ibu' : /^(?:min|max)Price:/.test(c) ? 'price' : /^(?:aroundVolumeMl|volumeMl|minVolumeMl|maxVolumeMl):/.test(c) ? 'volume' : c.startsWith('priceGoal:') ? 'priceGoal' : c.split(':')[0];
   const replaced = new Set(current.map(family));
   return [...new Set([...previous.filter(c => !replaced.has(family(c))), ...current])];
 }
 
 export function constraintFailures(candidate: CandidateFacts, constraints: string[]): string[] {
-  const text = `${candidate.style ?? ''} ${candidate.displayName}`;
   const failures: string[] = [];
-  if (constraints.some(c=>/^(?:min|max)Price:/.test(c)) && candidate.currency && candidate.currency!=='CNY') failures.push('币种不是已确认人民币，无法确认符合人民币预算');
+  // OCR may say "unknown" while the row itself shows ¥. Use the same visible-
+  // symbol inference as offerText; a genuinely symbol-less row stays unknown
+  // and cannot satisfy a yuan budget.
+  if (constraints.some(c=>/^(?:min|max)Price:/.test(c)) && normalizedCurrency(candidate) !== 'CNY') {
+    failures.push('币种不是已确认人民币，无法确认符合人民币预算');
+  }
   const requestedStyles = constraints.filter(c => STYLES[c]);
-  if (requestedStyles.length && !requestedStyles.some(s => STYLES[s].test(text))) failures.push(`不符合要求的风格：${requestedStyles.join('或')}`);
+  if (requestedStyles.length && !requestedStyles.some(s => matchesCandidateStyle(s, candidate))) failures.push(`不符合要求的风格：${requestedStyles.join('或')}`);
   for (const c of constraints) {
-    if (/^(?:volumeMl|minVolumeMl|maxVolumeMl):/.test(c) && c !== 'volumeMl:any') {
+    if (/^(?:aroundVolumeMl|volumeMl|minVolumeMl|maxVolumeMl):/.test(c) && c !== 'volumeMl:any') {
       const value = Number(c.split(':')[1]);
       const volume = candidate.volumeMl;
       if (volume == null || !Number.isFinite(volume) || volume <= 0) failures.push('容量未知，无法确认是否符合要求');
       else if (c.startsWith('maxVolumeMl:') ? volume > value : c.startsWith('minVolumeMl:') ? volume < value : volume !== value) failures.push('容量不符合要求');
     }
-    if (c.startsWith('excludeStyle:') && STYLES[c.slice(13)]?.test(text)) failures.push('属于排除的风格');
+    if (c.startsWith('excludeStyle:')) {
+      const style = c.slice(13);
+      if (STYLES[style] && matchesCandidateStyle(style, candidate)) failures.push('属于排除的风格');
+    }
     if (c.startsWith('maxPrice:')) {
       const max = Number(c.slice(9));
       if (candidate.price == null || candidate.price <= 0) failures.push('价格未知，无法确认是否符合预算');
@@ -122,7 +182,8 @@ export function constraintFailures(candidate: CandidateFacts, constraints: strin
     if (c === 'priceGoal:total' && (candidate.price == null || candidate.price <= 0)) failures.push('价格未知，无法比较总价');
     if (c.startsWith('maxAbv:') || c.startsWith('minAbv:')) {
       const value = Number(c.split(':')[1]);
-      if (!candidate.abv || candidate.abv <= 0) failures.push('酒精度未知，无法确认是否符合要求');
+      if (candidate.riskFlags?.some(flag => /ABV.*(?:不一致|冲突)|abv_database_disagreement/i.test(flag))) failures.push('酒精度来源有冲突，无法确认是否符合要求');
+      else if (!candidate.abv || candidate.abv <= 0) failures.push('酒精度未知，无法确认是否符合要求');
       else if (c.startsWith('maxAbv:') ? candidate.abv > value : candidate.abv < value) failures.push('酒精度不符合要求');
     }
     if (c.startsWith('maxIbu:') || c.startsWith('minIbu:')) {

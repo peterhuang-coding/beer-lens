@@ -7,7 +7,7 @@
  * `text/event-stream` response, and:
  *   - appends `delta.text` chunks to the most recent assistant bubble
  *   - renders `result.candidates` as beer cards (labelImage + brewery + score)
- *   - renders `result.menuImage` as a "酒单" header illustration
+ *   - keeps the photo on the original message and folds unselected rows
  *
  * State is intentionally local — v1 has no conversation history, no
  * persistence, no auth. The chat reloads on every page navigation.
@@ -15,6 +15,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { compressImage } from "@/lib/image/compress";
+import { selectVisibleCards } from "./visible-cards";
 
 type Attachment = {
   dataUrl: string;
@@ -50,10 +51,14 @@ type Meta = { skill_id: string; reason?: string; params?: Record<string, unknown
 type BeerCard = {
   candidateId: string;
   menuIndex?: number;
+  price?: number | null;
+  volumeMl?: number | null;
+  currency?: string | null;
   displayName: string;
   brewery?: string;
   style?: string;
   abv?: number | null;
+  ratingCheckedAt?: string | null;
   untappdScore?: number | null;
   untappdRatingCount?: number | null;
   untappdUrl?: string | null;
@@ -76,8 +81,6 @@ type ResultPayload = {
   candidates?: BeerCard[];
   picks?: Picks;
   profileSummary?: string;
-  menuImage?: string;
-  hasLabels?: boolean;
 };
 
 const QUICK_PROMPTS = [
@@ -85,18 +88,31 @@ const QUICK_PROMPTS = [
   "我想喝点不苦的拉格",
   "推荐一款 NEIPA",
   "什么是 NEIPA?",
+  "8 号用什么酒花？",
+  "这款评分多少？",
 ];
 
-// 3 test images copied into public/test-assets/. These mirror the
-// quick-pick buttons in /debug Tester so /chat and /debug share the
-// same regression cases.
+// Use the same local upload flow for both readable and low-resolution boards.
 const QUICK_IMAGES: Array<{ id: string; path: string; label: string; defaultQuery: string }> = [
-  { id: "menu-el-nido", path: "/test-assets/menu-el-nido.png", label: "酒单 (El Nido)", defaultQuery: "这酒单帮我挑一杯 IPA,不要太苦" },
+  { id: "tap-list", path: "/images/tap-list.jpg", label: "实拍酒单", defaultQuery: "看看这张图" },
+  { id: "menu-el-nido", path: "/test-assets/menu-el-nido.png", label: "低清酒单（测试拒识）", defaultQuery: "这酒单帮我挑一杯 IPA,不要太苦" },
   { id: "can-monkish-la-love", path: "/test-assets/can-monkish-la-love.png", label: "LA LOVE 罐", defaultQuery: "这瓶是什么酒?" },
   { id: "marketing-lunch-dinner", path: "/test-assets/marketing-lunch-dinner.png", label: "Lunch + Dinner 营销卡", defaultQuery: "Lunch 和 Dinner 哪个适合我?我不爱苦" },
 ];
 
-export default function ChatBox() {
+function MenuAnswer({ text }: { text: string }) {
+  const index = text.indexOf("\n整单解读（共 ");
+  if (index < 0) return <div className="text">{text}</div>;
+  return <>
+    <div className="text">{text.slice(0, index)}</div>
+    <details className="full-menu">
+      <summary>逐款查看风味、价格和资料来源</summary>
+      <div className="text">{text.slice(index + 1)}</div>
+    </details>
+  </>;
+}
+
+export default function ChatBox({ demo, v2 }: { demo?: string; v2?: boolean }) {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "welcome",
@@ -146,7 +162,7 @@ export default function ChatBox() {
       // Auto-compress large user uploads so the vision API gets a manageable
       // payload (especially when the user screenshots a hi-res menu).
       try {
-        const compressed = await compressImage(a.dataUrl);
+        const compressed = await compressImage(a.dataUrl, { maxDim: 2400 });
         if (compressed.compressed) {
           console.info(`[chat] compressed ${a.name}: ${(compressed.originalBytes/1024).toFixed(0)}KB → ${(compressed.compressedBytes/1024).toFixed(0)}KB`);
           setAttachment({ dataUrl: compressed.dataUrl, name: a.name, type: "image/jpeg" });
@@ -175,7 +191,7 @@ export default function ChatBox() {
         fr.readAsDataURL(blob);
       });
       // Auto-compress large test images (menu-el-nido is ~1.5MB).
-      const compressed = await compressImage(dataUrl).catch(() => null);
+      const compressed = await compressImage(dataUrl, { maxDim: 2400 }).catch(() => null);
       if (compressed?.compressed) {
         console.info(`[chat] compressed ${img.id}: ${(compressed.originalBytes/1024).toFixed(0)}KB → ${(compressed.compressedBytes/1024).toFixed(0)}KB @ q${compressed.quality.toFixed(2)}`);
         dataUrl = compressed.dataUrl;
@@ -266,7 +282,8 @@ export default function ChatBox() {
           } else if (evt.event === "result" && evt.data) {
             setResults((prev) => ({ ...prev, [assistantId]: evt.data as ResultPayload }));
           } else if (evt.event === "error" && evt.data) {
-            const errText = `⚠️ ${(evt.data as { message?: string }).message ?? "unknown"}`;
+            const failure = evt.data as { code?: string; message?: string };
+            const errText = `⚠️ ${failure.message ?? "请求失败"}${failure.code ? " · " + failure.code : ""}`;
             setMessages((prev) =>
               prev.map((m) => (m.id === assistantId ? { ...m, text: m.text + errText } : m)),
             );
@@ -346,7 +363,9 @@ export default function ChatBox() {
         {messages.map((m) => (
           <div key={m.id} className={`bubble ${m.role}`}>
             <div className="role">{m.role === "user" ? "你" : "Beer Lens"}</div>
-            <div className="text">{m.text || (m.role === "assistant" ? "…" : "")}</div>
+            {v2 && m.role === "assistant" && m.text
+              ? <MenuAnswer text={m.text} />
+              : <div className="text">{m.text || (m.role === "assistant" ? "…" : "")}</div>}
             {m.attachment ? (
               <div className="attach-preview">
                 <img src={m.attachment.dataUrl} alt={m.attachment.name} />
@@ -382,6 +401,9 @@ export default function ChatBox() {
         {quickOpen ? (
           <>
             <div className="quick-row">
+              {demo && <button type="button" disabled={busy || !!attachment}
+                title="发送 12 月 8 日的 14 款酒单文字，替换当前酒单。可追问「8 号用什么酒花？」"
+                onClick={() => send(demo)}>载入 14 款示例酒单（文字）</button>}
               {QUICK_PROMPTS.map((p) => (
                 <button key={p} disabled={busy} onClick={() => send(p)}>
                   {p}
@@ -412,6 +434,12 @@ export default function ChatBox() {
         ) : null}
       </div>
 
+      {v2 && messages.length > 1 && !attachment && (
+        <div className="quick-row choices-v2" aria-label="接着问这张酒单">
+          {["怕苦，帮我挑一杯", "这两杯的差价和单位价", "预算降到八十，只要 IPA", "不限 IPA 了，清爽一点", "你推荐的这杯用了什么酒花？"].map(q =>
+            <button type="button" key={q} disabled={busy} onClick={() => send(q)}>{q}</button>)}
+        </div>
+      )}
       {attachment ? (
         <div className="attach-strip">
           <img src={attachment.dataUrl} alt={attachment.name} />
@@ -437,7 +465,11 @@ export default function ChatBox() {
           type="file"
           accept="image/*"
           style={{ display: "none" }}
-          onChange={(e) => attachFiles(e.target.files)}
+          onChange={(e) => {
+            const files = Array.from(e.currentTarget.files ?? []);
+            e.currentTarget.value = ""; // Picking the same photo again must trigger change.
+            void attachFiles(files);
+          }}
         />
         <button
           type="button"
@@ -503,6 +535,9 @@ export default function ChatBox() {
         .quick-row { display:flex; gap:6px; flex-wrap:wrap; }
         .quick-row button { background:#171a21; color:#9aa3b2; border:1px solid #2a2f3a; border-radius:6px; padding:4px 10px; font-size:11px; cursor:pointer; }
         .quick-row button:hover:not(:disabled) { background:#1f232c; color:#e8eaf0; }
+        .full-menu summary { cursor:pointer; color:#a1cfec; margin:10px 0; }
+        .full-menu .text { overflow-wrap:anywhere; }
+        .choices-v2 button { color:#e4d2ad; font-size:13px; padding:6px 10px; border-radius:14px; }
         .quick-row button:disabled { opacity:0.5; cursor:not-allowed; }
         .quick-imgs { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:6px 0; border-top:1px dashed #2a2f3a; border-bottom:1px dashed #2a2f3a; }
         .quick-imgs-label { font-size:10px; color:#9aa3b2; text-transform:uppercase; letter-spacing:0.6px; font-weight:600; }
@@ -529,19 +564,16 @@ export default function ChatBox() {
 function BeerResultView({ result }: { result: ResultPayload }) {
   const candidates = result.candidates ?? [];
   const picks = result.picks ?? {};
-  const menuImage = result.menuImage;
-  const hasLabels = result.hasLabels ?? candidates.some((c) => c.labelImage);
+  const curatedCards =
+    result.skill_id === "menu_recommend" || result.skill_id === "follow_up_filter"
+      ? selectVisibleCards(candidates, picks)
+      : null;
+  const recommendedCandidates = curatedCards?.recommended ?? candidates;
+  const otherCandidates = curatedCards?.others ?? [];
 
   return (
     <div className="beer-result">
-      {menuImage ? (
-        <a className="menu-img" href={menuImage} target="_blank" rel="noreferrer">
-          <img src={menuImage} alt="酒单示意" loading="lazy" />
-          <span className="menu-img-cap">📋 酒单示意图(装饰,非现场实拍)</span>
-        </a>
-      ) : null}
-
-      {Object.keys(picks).length > 0 ? (
+      {!curatedCards && Object.keys(picks).length > 0 ? (
         <div className="picks">
           {(["topPick", "safePick", "explorePick", "avoidOrCaution"] as const).map((k) => {
             const p = picks[k];
@@ -557,23 +589,33 @@ function BeerResultView({ result }: { result: ResultPayload }) {
         </div>
       ) : null}
 
-      {candidates.length > 0 ? (
-        <div className="cards">
-          {candidates.map((c) => (
+      {recommendedCandidates.length > 0 ? (
+        <div className="cards recommendation-cards">
+          {recommendedCandidates.map((c) => (
             <BeerCardView key={c.candidateId || c.displayName} c={c} />
           ))}
         </div>
-      ) : (
+      ) : null}
+
+      {otherCandidates.length > 0 ? (
+        <details className="other-menu">
+          <summary>其他酒单条目（{otherCandidates.length} 条，非推荐）</summary>
+          <div className="cards other-menu-cards">
+            {otherCandidates.map((c, index) => (
+              <BeerCardView key={`${c.candidateId || c.displayName}-${index}`} c={c} />
+            ))}
+          </div>
+        </details>
+      ) : null}
+
+      {!curatedCards && candidates.length === 0 ? (
         <div className="no-data">
-          <small>本次查询没有匹配的本地啤酒数据{hasLabels ? "" : " · 上方酒单图作为参考"}</small>
+          <small>本次查询没有匹配的本地啤酒数据</small>
         </div>
-      )}
+      ) : null}
 
       <style jsx>{`
         .beer-result { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
-        .menu-img { display:block; border-radius:6px; overflow:hidden; border:1px solid #2a2f3a; background:#0f1115; position:relative; }
-        .menu-img img { width:100%; height:auto; display:block; opacity:0.92; }
-        .menu-img-cap { position:absolute; bottom:6px; left:8px; background:rgba(15,17,21,0.85); color:#f5a524; font-size:10px; padding:2px 8px; border-radius:4px; font-weight:600; }
         .picks { display:flex; gap:4px; flex-wrap:wrap; }
         .pick { font-size:10px; padding:3px 8px; border-radius:999px; display:inline-flex; align-items:center; gap:4px; }
         .pick b { font-weight:700; }
@@ -583,6 +625,11 @@ function BeerResultView({ result }: { result: ResultPayload }) {
         .pick-explore { background:#7c2d12; color:#fed7aa; }
         .pick-avoid { background:#7f1d1d; color:#fee2e2; }
         .cards { display:grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap:8px; }
+        .other-menu { margin-top:2px; padding-top:6px; border-top:1px solid #2a2f3a; color:#9aa3b2; font-size:11px; white-space:normal; }
+        .other-menu summary { cursor:pointer; user-select:none; }
+        .other-menu summary:hover { color:#bfdbfe; }
+        .other-menu summary:focus-visible { outline:2px solid #4cb3ff; outline-offset:3px; border-radius:3px; }
+        .other-menu .cards { margin-top:8px; }
         .no-data { color:#9aa3b2; font-size:11px; padding:6px 0; }
       `}</style>
     </div>
@@ -593,26 +640,27 @@ function BeerCardView({ c }: { c: BeerCard }) {
   return (
     <a
       className="bcard"
-      href={c.untappdUrl ?? "#"}
+      href={c.untappdUrl || undefined}
       target={c.untappdUrl ? "_blank" : undefined}
       rel="noreferrer"
     >
-      <div className="bcard-img">
-        {c.labelImage ? (
+      {c.labelImage ? (
+        <div className="bcard-img">
           <img src={c.labelImage} alt={c.displayName} loading="lazy" />
-        ) : (
-          <span className="bcard-img-fallback">🍺</span>
-        )}
-      </div>
+        </div>
+      ) : null}
       <div className="bcard-body">
-        <div className="bcard-name" title={c.displayName}>{c.displayName}</div>
+        <div className="bcard-name" title={c.displayName}>{c.menuIndex ? `#${c.menuIndex} ` : ""}{c.displayName}</div>
         <div className="bcard-brew">{c.brewery ?? ""}</div>
         <div className="bcard-meta">
+          {c.price && c.price > 0 && c.currency === "CNY" ? <strong>¥{c.price}</strong> : null}
+          {c.volumeMl && c.volumeMl > 0 ? <span>{c.volumeMl}ml</span> : null}
           {c.style ? <span>{c.style}</span> : null}
           {c.abv ? <span className="abv">ABV {c.abv}%</span> : null}
         </div>
         {typeof c.untappdScore === "number" && c.untappdScore > 0 ? (
           <div className="bcard-score">⭐ {c.untappdScore.toFixed(2)}
+            {c.ratingCheckedAt ? <small> · {c.ratingCheckedAt.slice(0,10)}</small> : null}
             {c.untappdRatingCount ? <small> · {c.untappdRatingCount.toLocaleString()}</small> : null}
           </div>
         ) : null}
@@ -624,12 +672,11 @@ function BeerCardView({ c }: { c: BeerCard }) {
         .bcard:hover { border-color:#4cb3ff; }
         .bcard-img { width:100%; aspect-ratio: 1/1; background:#171a21; display:flex; align-items:center; justify-content:center; overflow:hidden; }
         .bcard-img img { width:100%; height:100%; object-fit:cover; }
-        .bcard-img-fallback { font-size:32px; opacity:0.5; }
         .bcard-body { padding:6px 8px; display:flex; flex-direction:column; gap:2px; min-width:0; }
-        .bcard-name { font-size:11px; font-weight:600; color:#e8eaf0; line-height:1.25;
+        .bcard-name { font-size:13px; font-weight:600; color:#e8eaf0; line-height:1.25;
           overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
-        .bcard-brew { font-size:9px; color:#9aa3b2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-        .bcard-meta { font-size:9px; color:#9aa3b2; display:flex; gap:6px; flex-wrap:wrap; }
+        .bcard-brew { font-size:11px; color:#9aa3b2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .bcard-meta { font-size:11px; color:#9aa3b2; display:flex; gap:6px; flex-wrap:wrap; }
         .bcard-meta .abv { color:#f5a524; }
         .bcard-score { font-size:10px; color:#f5a524; margin-top:2px; font-weight:600; }
         .bcard-score small { color:#9aa3b2; font-weight:400; }

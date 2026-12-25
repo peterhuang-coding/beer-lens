@@ -39,6 +39,8 @@ export type ShortTermMemory = {
     brewery?: string;
   };
   currentConstraints?: string[];
+  webPair?: number[];
+  webFocus?: number[];
   recentTurns: Array<{
     turnId: string;
     userText: string;
@@ -97,6 +99,9 @@ export async function readShortTermMemory(
 export async function updateShortTermMemory(
   request: BeerDialogRequest,
   response: BeerDialogResponse,
+  // Web knowledge turns can move the focus without fabricating a new pick.
+  focus?: { traceId: string; candidateId: string },
+  web?: { plan: import("../../web-v2/planner.ts").Plan | null; pair?: number[] },
 ): Promise<void> {
   const dirPath = path.join(process.cwd(), "data", "memory", "short-term");
   await mkdir(dirPath, { recursive: true });
@@ -125,12 +130,23 @@ export async function updateShortTermMemory(
 
   const lastUserText = request.messages.at(-1)?.content ?? "";
   const parsedInput = parseMenuInput(lastUserText);
-  const newMenu = !!request.image || parsedInput.isMenu || (response.intentResult.intent === "menu_recommend" && hasNamedMenuItems(parsedInput.items));
-  const acceptedNewMenu = newMenu && response.candidates.length > 0;
+  // The skill knows when it reused the snapshot. A taste sentence containing
+  // a style or volume may also parse as a named beer / single offer.
+  const newMenu = !!request.image || (response.intentResult.intent !== "follow_up_filter" &&
+    (parsedInput.isMenu || (response.intentResult.intent === "menu_recommend" && hasNamedMenuItems(parsedInput.items))));
+  // V2 requires positive evidence for replacement. In particular a question
+  // that contains a style or a price cannot replace the last good menu.
+  if (web?.plan?.trace && web.plan.trace !== memory.lastMenu?.traceId) return;
+  const acceptedNewMenu = (web
+    ? !!request.image || web.plan?.id==="menu_recommend" ||
+      (!memory.lastMenu && newMenu && response.intentResult.intent==="menu_recommend")
+    : newMenu) && response.candidates.length > 0;
   // A follow-up may intentionally return one focused candidate. Never use that
   // response subset, or a failed extraction, to replace the authoritative menu snapshot.
-  const replaceMenu = acceptedNewMenu || (!memory.lastMenu && response.candidates.length > 0);
+  const replaceMenu = acceptedNewMenu;
   if (replaceMenu) {
+    delete memory.webPair;
+    delete memory.webFocus;
     memory.lastMenu = {
       traceId: response.traceId,
       candidates: response.candidates.map((c) => ({
@@ -182,11 +198,40 @@ export async function updateShortTermMemory(
     }
   }
 
-  if (!newMenu || acceptedNewMenu) {
-    const newConstraints = extractConstraints(acceptedNewMenu && hasNamedMenuItems(parsedInput.items) ? parsedInput.requestText : lastUserText);
+  if (response.intentResult.intent === "beer_knowledge") {
+    // A question about a style is not a preference. Only apply the focus
+    // to the same menu that the skill saw before acquiring this write lock.
+    if (focus && memory.lastMenu?.traceId === focus.traceId) {
+      const matches = memory.lastMenu.candidates.filter(c => c.candidateId === focus.candidateId);
+      if (matches.length === 1) {
+        const { candidateId, displayName, brewery } = matches[0];
+        memory.activeBeer = { candidateId, displayName, brewery };
+      }
+    }
+  } else if (web?.plan?.turn) {
+    if (web.pair) {
+      const { patchConstraints }=await import("../../web-v2/respond.ts");
+      memory.currentConstraints=patchConstraints(memory.currentConstraints??[],web.plan.turn);
+    }
+  } else if (!newMenu || acceptedNewMenu) {
+    const newConstraints = extractConstraints(acceptedNewMenu && !request.image && hasNamedMenuItems(parsedInput.items) ? parsedInput.requestText : lastUserText);
     memory.currentConstraints = mergeConstraints(acceptedNewMenu ? [] : memory.currentConstraints ?? [], newConstraints);
   }
 
+  if (web) {
+    if (acceptedNewMenu && web.plan?.id==="menu_recommend") memory.currentConstraints=[];
+    if (web.pair) memory.webPair=web.pair;
+    if (response.candidates.length && (acceptedNewMenu || web.pair)) {
+      memory.webFocus=[];
+      if (!web.pair) memory.webPair=[memory.lastPicks?.topPick,memory.lastPicks?.safePick]
+        .map(p=>response.candidates.find(c=>c.candidateId===p?.candidateId)?.menuIndex)
+        .filter((n):n is number=>n!=null);
+    }
+    if (focus && memory.lastMenu?.traceId===focus.traceId) {
+      const n=memory.lastMenu.candidates.find(c=>c.candidateId===focus.candidateId)?.menuIndex;
+      if (n) memory.webFocus=[...(memory.webFocus??[]).filter(v=>v!==n),n].slice(-2);
+    }
+  }
   // ── Append to recentTurns ──
   memory.recentTurns.push({
     turnId: response.turnId || request.turnId,
@@ -233,6 +278,7 @@ export async function clearShortTermMenu(conversationId: string, userId: string)
       throw err;
     }
     delete memory.lastMenu; delete memory.lastPicks; delete memory.activeBeer;
+    delete memory.webPair; delete memory.webFocus;
     memory.currentConstraints=[];memory.updatedAt=new Date().toISOString();
     await writeFile(filePath,JSON.stringify(memory,null,2)+'\n','utf8');
   });

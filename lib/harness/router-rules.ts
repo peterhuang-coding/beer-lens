@@ -16,6 +16,9 @@ import { listSkills } from "./router.ts";
 import type { SkillId } from "./types.ts";
 import type { RouteDecision } from "./llm/prompts/intent-classifier.ts";
 import { appendStage } from "./trace-buffer.ts";
+import { isMenuQuestion, knowledgeFollowUpIntent, originBenchmarkIntent } from "../agent/skill-routing.ts";
+
+import { isSingleMenuPrice } from "../skills/beer-knowledge/menu-price.ts";
 
 interface Rule {
   skill: SkillId;
@@ -131,6 +134,9 @@ export function keywordRoute(
   root_ts?: number,
   parent_ts?: number | null,
   hasImage = false,
+  // Preserve the existing active-menu fast path; callers without a menu can
+  // explicitly disable origin/knowledge follow-up detection.
+  hasActiveMenu = true,
 ): RouteDecision | null {
   const lower = message.toLowerCase();
   const enabledIds = new Set(
@@ -146,21 +152,33 @@ export function keywordRoute(
     return {skill_id:enabledIds.has("menu_recommend")?"menu_recommend":"none",params:{free_text:message},reason:"explicit text menu"};
   }
   // Personal questions/actions must win before words such as “是什么/历史/喝过”.
-  const priority: Array<[SkillId,RegExp]> = [
+  const priority: Array<[SkillId,RegExp | ((message:string)=>boolean)]> = [
+    ['follow_up_filter', /^(?:请|帮我)?(?:逐款介绍|展开全部|完整酒单|全部列出来)[。！？!?\s]*$/],
     ['memory_correction',/更正|纠正|记错了|(?:上次|前面|之前).*错了|不是这个口味是|不对.*(?:更爱|喜欢|口味)|改成.*(?:喜欢|偏好)|其实.*(?:喜欢|不喜欢)|(?:请)?记住.*(?:喜欢|不喜欢|偏好)|(?:重置|清空|清理|删除).*(?:记录|偏好|画像)/],
-    ['follow_up_filter',/^(?:(?:不要|不选|排除|跳过|别选)\s*)?(?:(?:菜单|酒单)\s*)?第\s*(?:\d+|[一二三四五六七八九十]+)\s*(?:款|个|杯|号)?(?:怎么样|如何|呢|的)?(?:评分|酒精度|苦度|价格|多少钱|好喝)?/],
+    ["menu_recommend", /^(?:请|帮我|我)?(?:推荐|想要|想喝|想找|要一杯|来一杯).*口感/],
+    ["beer_knowledge", message => isMenuQuestion(message) || (!message.startsWith("第") && isSingleMenuPrice(message))],
+    ['follow_up_filter',(message) => /^(?:(?:不要|不选|排除|跳过|别选)\s*)?(?:(?:菜单|酒单)\s*)?第\s*(?:\d+|[一二三四五六七八九十]+)\s*(?:款|个|杯|号)?(?:怎么样|如何|呢|的)?(?:评分|酒精度|苦度|价格|多少钱|好喝)?/.test(message)
+      && !(enabledIds.has("beer_knowledge") && knowledgeFollowUpIntent(message, hasActiveMenu))],
     ['menu_recommend',/^(?:预算|容量|ABV|酒精度|IBU|苦度)\s*(?:改成|改为|改到|调整到|调整为|放宽到|提高到|不超过|最多|为|是)?\s*(?:不超过|最多)?\s*[¥￥]?\s*\d|^(?:只要|只想喝|容量不限|不限容量|两种容量都接受)/i],
+    ['follow_up_filter',(message) => originBenchmarkIntent(message, hasActiveMenu)],
     ['follow_up_filter',/^(?:按)?(?:单位价|性价比|总价)|^(?:最便宜|哪款最划算|哪个最划算|少花|省钱)/],
+    // An explicit pick request wins over the bare “我喜欢” profile keyword and
+    // over brewery words inside a recommendation (“美国 IPA 推荐”).
+    ['menu_recommend',/(?:我(?:不)?喜欢|酒厂|苦味).*(?:推荐|帮我选|帮我挑|选哪款|买哪款|来一杯)/i],
     ['profile_query',/(?:我的|我.*(?:喝过|之前)).*(?:偏好|口味|画像|记录|哪些|什么)|画像内容|(?:品酒|品饮)(?:记录|历史)|喝过.*列表|评分历史|^我不喜欢/],
     ['tasting_feedback',/^(?!.*(?:推荐|哪款|哪个|多少|几分|如何|怎么|是什么|为什么|意思|区别|定义|超过|高于|低于|以上|以下)).*\d+(?:\.\d+)?\s*分/],
     ['beer_knowledge',/(?:啤酒|精酿|IPA|世涛).*(?:能否陈年|怎么保存|如何保存)/i],
     ['menu_recommend',/^(?:推荐|帮我推荐).*评分|(?:哪款|哪个)评分.*(?:超|高|低|以上|以下)/],
     ['label_check',/这瓶|这罐|酒标|罐装.*检查|识别这是什么|^这是哪款/],
+    // Sourced beer knowledge on the active menu ("哪款酒花最香", "用了什么
+    // 酒花/原料"). Selection/purchase verbs stay on the recommendation path.
+    ['beer_knowledge',/^(?!.*(?:推荐|帮我选|选哪款|买哪款|预算|多少钱|价格|最便宜|性价比|单位价|换一|再来|哪款.*(?:最适合|适合我|好喝|值得|划算|便宜|贵))).*(?:酒花|啤酒花|\bhops?\b|经典款|经典地位|是经典|旗舰|评分|untappd|产地|原产|哪个国家|哪国产|原料|配料|工艺|酒厂|哪家|酿的)/i],
     ['unclear',/^(?:随便吧|说说看吧)[。！？!?\s]*$/],
     ['follow_up_filter',/^(?:哪个最受欢迎|哪个酒精度最高|酒精度高不高)[。！？!?\s]*$/],
   ];
   for (const [skill,pattern] of priority) {
-    if (!enabledIds.has(skill) || !pattern.test(message)) continue;
+    const matched = typeof pattern === "function" ? pattern(message) : pattern.test(message);
+    if (!enabledIds.has(skill) || !matched) continue;
     const params: Record<string, unknown> = {free_text:message};
     if (skill === 'follow_up_filter') {
       const ordinal = parseOrdinalReference(message);

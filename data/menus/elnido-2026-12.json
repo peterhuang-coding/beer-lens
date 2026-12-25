@@ -1,0 +1,870 @@
+{
+  "version": 1,
+  "menu_id": "elnido-2026-12",
+  "entries": [
+    {
+      "id": "elnido-2026-12-01",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 1,
+      "menu_name": "追随节拍 rhythm seekers",
+      "name_zh": "追随节拍",
+      "brewery": "everywhere",
+      "brewery_aliases": [
+        "everywhere",
+        "Everywhere",
+        "Everywhere Beer Co."
+      ],
+      "aliases": [
+        "追随节拍 rhythm seekers",
+        "追随节拍",
+        "rhythm seekers",
+        "Rhythm Seekers"
+      ],
+      "identity_status": "confirmed",
+      "canonical_name": "rhythm seekers",
+      "style": "Lager - Munich Dunkel",
+      "abv": 5.2,
+      "description_zh": "Untappd 酒厂描述：慕尼黑深色拉格；与 Schilling（Littleton, NH）合酿。",
+      "observation": {
+        "abv": 5.2,
+        "price": 85,
+        "volume_ml": 300,
+        "currency": "CNY",
+        "observed_at": "2026-12-08",
+        "source": "menu_transcription"
+      },
+      "sources": [
+        {
+          "url": "https://untappd.com/b/everywhere-rhythm-seekers/6349372",
+          "kind": "community",
+          "access": "web_index_or_cache",
+          "checked_at": "2026-12-10",
+          "fields": [
+            "identity",
+            "style",
+            "abv",
+            "rating",
+            "process"
+          ]
+        }
+      ],
+      "rating": {
+        "score": 4.06,
+        "count": 404,
+        "url": "https://untappd.com/b/everywhere-rhythm-seekers/6349372",
+        "checked_at": "2026-12-10"
+      },
+      "issues": [],
+      "field_disagreements": {},
+      "sourced_facts": {
+        "process": {
+          "values": [
+            "与 Schilling（Littleton, New Hampshire）合酿"
+          ],
+          "sources": [
+            0
+          ],
+          "excerpt": "\"rhythm seekers\" is a munich style dunkel. this beer was made in collaboration with our friends from Schilling in littleton, new hampshire."
+        }
+      }
+    },
+    {
+      "id": "elnido-2026-12-02",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 2,
+      "menu_name": "凌云 L Aspiration",
+      "name_zh": "凌云",
+      "brewery": "Brasserie du Bas-Canada",
+      "brewery_aliases": [
+        "Brasserie Du Bas",
+        "Brasserie du Bas-Canada",
+        "Brasserie Du Bas Canada"
+      ],
+      "aliases": [
+        "凌云 L Aspiration",
+        "L'Aspiration",
+        "L Aspiration"
+      ],
+      "identity_status": "confirmed",
+      "canonical_name": "L'Aspiration",
+      "style": "Pilsner - Czech / Bohemian",
+      "abv": 5,
+      "description_zh": "Untappd 酒厂描述：捷克风格皮尔森。",
+      "observation": {
+        "abv": 5,
+        "price": 75,
+        "volume_ml": 300,
+        "currency": "CNY",
+        "observed_at": "2026-12-08",
+        "source": "menu_transcription"
+      },
+      "sources": [
+        {
+          "url": "https://untappd.com/b/brasserie-du-bas-canada-l-aspiration/2732639",
+          "kind": "community",
+          "access": "web_index_or_cache",
+          "checked_at": "2026-12-10",
+          "fields": [
+            "identity",
+            "style",
+            "abv",
+            "rating"
+          ]
+        }
+      ],
+      "rating": {
+        "score": 3.81,
+        "count": 1472,
+        "url": "https://untappd.com/b/brasserie-du-bas-canada-l-aspiration/2732639",
+        "checked_at": "2026-12-10"
+      },
+      "issues": [],
+      "field_disagreements": {}
+    },
+    {
+      "id": "elnido-2026-12-03",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 3,
+      "menu_name": "热带狂想 Tropicalia",
+      "name_zh": "热带狂想",
+      "brewery": "WILLS",
+      "brewery_aliases": [
+        "Wills",
+        "WILLS",
+        "Wills Beer"
+      ],
+      "aliases": [
+        "热带狂想 Tropicalia",
+        "热带狂想",
+        "Tropicalia"
+      ],
+      "identity_status": "confirmed",
+      "canonical_name": "TROPICALIA",
+      "style": "IPA - New England / Hazy",
+      "abv": 6.5,
+      "description_zh": "Untappd 酒厂描述：热带 IPA 系列；香气明亮、酒体轻、易饮。",
+      "observation": {
+        "abv": 6.5,
+        "price": 85,
+        "volume_ml": 300,
+        "currency": "CNY",
+        "observed_at": "2026-12-08",
+        "source": "menu_transcription"
+      },
+      "sources": [
+        {
+          "url": "https://untappd.com/b/wills-tropicalia/6646782",
+          "kind": "community",
+          "access": "web_index_or_cache",
+          "checked_at": "2026-12-10",
+          "fields": [
+            "identity",
+            "style",
+            "abv",
+            "rating",
+            "flavor_notes"
+          ]
+        }
+      ],
+      "rating": {
+        "score": 3.98,
+        "count": 645,
+        "url": "https://untappd.com/b/wills-tropicalia/6646782",
+        "checked_at": "2026-12-10"
+      },
+      "issues": [],
+      "field_disagreements": {},
+      "sourced_facts": {
+        "sensory": {
+          "values": [
+            "热带 IPA；香气明亮、酒体轻、易饮"
+          ],
+          "sources": [
+            0
+          ],
+          "excerpt": "Série d'IPA tropicales, aromatiques, lumineuses et très buvable"
+        }
+      }
+    },
+    {
+      "id": "elnido-2026-12-04",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 4,
+      "menu_name": "摸金校尉 Plunder Buddies",
+      "name_zh": "摸金校尉",
+      "brewery": "RaR Brewing",
+      "brewery_aliases": [
+        "RAR",
+        "RaR",
+        "RaR Brewing",
+        "Re Ale Revival",
+        "Real Ale Revival"
+      ],
+      "aliases": [
+        "摸金校尉 Plunder Buddies",
+        "摸金校尉",
+        "Plunder Buddies"
+      ],
+      "identity_status": "confirmed",
+      "canonical_name": "Plunder Buddies",
+      "style": "IPA - American",
+      "abv": 7,
+      "description_zh": "Untappd 酒厂描述：West Coast IPA，与 Great Notion 合酿；极端柑橘、青柠芬达、树脂热带水果；酒花 Citra、Citra Lupocore、Simcoe、Strata、Krush。",
+      "observation": {
+        "abv": 7,
+        "price": 65,
+        "volume_ml": 300,
+        "currency": "CNY",
+        "observed_at": "2026-12-08",
+        "source": "menu_transcription"
+      },
+      "sources": [
+        {
+          "url": "https://untappd.com/b/rar-brewing-plunder-buddies/6755193",
+          "kind": "community",
+          "access": "web_index_or_cache",
+          "checked_at": "2026-12-10",
+          "fields": [
+            "identity",
+            "style",
+            "abv",
+            "rating",
+            "flavor_notes",
+            "hops",
+            "process"
+          ]
+        }
+      ],
+      "rating": {
+        "score": 3.91,
+        "count": 716,
+        "url": "https://untappd.com/b/rar-brewing-plunder-buddies/6755193",
+        "checked_at": "2026-12-10"
+      },
+      "issues": [],
+      "field_disagreements": {},
+      "sourced_facts": {
+        "sensory": {
+          "values": [
+            "极端柑橘、青柠芬达、树脂热带水果"
+          ],
+          "sources": [
+            0
+          ],
+          "excerpt": "Notes of EXTREME CITRUS layered throughout, Lime Fanta on Ice & Resinous Tropics."
+        },
+        "hops": {
+          "values": [
+            "Citra",
+            "Citra Lupocore",
+            "Simcoe",
+            "Strata",
+            "Krush"
+          ],
+          "sources": [
+            0
+          ],
+          "excerpt": "Hopped w/ Citra, Citra Lupocore, Simcoe, Strata & Krush."
+        },
+        "process": {
+          "values": [
+            "West Coast IPA；与 Great Notion 合酿"
+          ],
+          "sources": [
+            0
+          ],
+          "excerpt": "Plunder Buddies - West Coast IPA - Collab w/ Great Notion - 7% ABV"
+        }
+      }
+    },
+    {
+      "id": "elnido-2026-12-05",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 5,
+      "menu_name": "街区IPA IPA De Quartier",
+      "name_zh": "街区IPA",
+      "brewery": "WILLS",
+      "brewery_aliases": [
+        "Wills",
+        "WILLS",
+        "Wills Beer"
+      ],
+      "aliases": [
+        "街区IPA IPA De Quartier",
+        "街区IPA",
+        "IPA De Quartier"
+      ],
+      "identity_status": "confirmed",
+      "canonical_name": "WILLS x VICES ET VERSA x LA COURTEPOINTE: IPA DE QUARTIER",
+      "style": "IPA - New England / Hazy",
+      "abv": 6,
+      "description_zh": "Untappd 酒厂描述：夏季 IPA；与 La Courtepointe、Vices & Versa 的邻里合作。",
+      "observation": {
+        "abv": 6,
+        "price": 85,
+        "volume_ml": 300,
+        "currency": "CNY",
+        "observed_at": "2026-12-08",
+        "source": "menu_transcription"
+      },
+      "sources": [
+        {
+          "url": "https://untappd.com/b/wills-wills-x-vices-et-versa-x-la-courtepointe-ipa-de-quartier/6267389",
+          "kind": "community",
+          "access": "web_index_or_cache",
+          "checked_at": "2026-12-10",
+          "fields": [
+            "identity",
+            "style",
+            "abv",
+            "rating",
+            "process"
+          ]
+        }
+      ],
+      "rating": {
+        "score": 3.94,
+        "count": 1047,
+        "url": "https://untappd.com/b/wills-wills-x-vices-et-versa-x-la-courtepointe-ipa-de-quartier/6267389",
+        "checked_at": "2026-12-10"
+      },
+      "issues": [],
+      "field_disagreements": {},
+      "sourced_facts": {
+        "process": {
+          "values": [
+            "与 La Courtepointe、Vices & Versa 合酿"
+          ],
+          "sources": [
+            0
+          ],
+          "excerpt": "Cette IPA estivale collaborative célèbre l’amitié et la proximité desquelles nous profitons avec ces bars à bière reconnus de notre quartier — La Courtepointe et Vices & Versa."
+        }
+      }
+    },
+    {
+      "id": "elnido-2026-12-06",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 6,
+      "menu_name": "战雾 Haze War",
+      "name_zh": "战雾",
+      "brewery": "Brasserie du Bas-Canada",
+      "brewery_aliases": [
+        "Brasserie Du Bas",
+        "Brasserie du Bas-Canada",
+        "Brasserie Du Bas Canada"
+      ],
+      "aliases": [
+        "战雾 Haze War",
+        "战雾",
+        "Haze War"
+      ],
+      "identity_status": "confirmed",
+      "canonical_name": "Haze War",
+      "style": "IPA - American",
+      "abv": 6.5,
+      "description_zh": "Untappd 酒厂描述：Krush 酒花 IPA。",
+      "observation": {
+        "abv": 6.5,
+        "price": 85,
+        "volume_ml": 300,
+        "currency": "CNY",
+        "observed_at": "2026-12-08",
+        "source": "menu_transcription"
+      },
+      "sources": [
+        {
+          "url": "https://untappd.com/b/brasserie-du-bas-canada-haze-war/5348069",
+          "kind": "community",
+          "access": "web_index_or_cache",
+          "checked_at": "2026-12-10",
+          "fields": [
+            "identity",
+            "style",
+            "abv",
+            "rating",
+            "hops"
+          ]
+        }
+      ],
+      "rating": {
+        "score": 4.15,
+        "count": 1229,
+        "url": "https://untappd.com/b/brasserie-du-bas-canada-haze-war/5348069",
+        "checked_at": "2026-12-10"
+      },
+      "issues": [],
+      "field_disagreements": {},
+      "sourced_facts": {
+        "hops": {
+          "values": [
+            "Krush"
+          ],
+          "sources": [
+            0
+          ],
+          "excerpt": "India Pale Ale au houblon Krush"
+        }
+      }
+    },
+    {
+      "id": "elnido-2026-12-07",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 7,
+      "menu_name": "崩#0037 Demoliri#0037",
+      "name_zh": "崩",
+      "brewery": "Messorem",
+      "brewery_aliases": [
+        "Messorem",
+        "Messorem Brewing"
+      ],
+      "aliases": [
+        "崩#0037 Demoliri#0037",
+        "崩#0037",
+        "Demoliri#0037",
+        "Demoliri 0037"
+      ],
+      "identity_status": "confirmed",
+      "canonical_name": "Demoliri 0037",
+      "style": "IPA - New England / Hazy",
+      "abv": 7,
+      "description_zh": "Untappd 酒厂描述：使用 Paradisi、Superdelic、Citra、Motueka 酒花（Hop Kief）。",
+      "observation": {
+        "abv": 7,
+        "price": 85,
+        "volume_ml": 300,
+        "currency": "CNY",
+        "observed_at": "2026-12-08",
+        "source": "menu_transcription"
+      },
+      "sources": [
+        {
+          "url": "https://untappd.com/b/messorem-demoliri-0037/6828598",
+          "kind": "community",
+          "access": "web_index_or_cache",
+          "checked_at": "2026-12-10",
+          "fields": [
+            "identity",
+            "style",
+            "abv",
+            "rating",
+            "hops",
+            "process"
+          ]
+        }
+      ],
+      "rating": {
+        "score": 4.16,
+        "count": 530,
+        "url": "https://untappd.com/b/messorem-demoliri-0037/6828598",
+        "checked_at": "2026-12-10"
+      },
+      "issues": [],
+      "field_disagreements": {},
+      "sourced_facts": {
+        "hops": {
+          "values": [
+            "Paradisi",
+            "Superdelic",
+            "Citra",
+            "Motueka"
+          ],
+          "sources": [
+            0
+          ],
+          "excerpt": "IPA - Paradisi, Superdelic, Citra, Motueka Hop Kief"
+        },
+        "process": {
+          "values": [
+            "使用 Hop Kief 酒花产品"
+          ],
+          "sources": [
+            0
+          ],
+          "excerpt": "Paradisi, Superdelic, Citra, Motueka Hop Kief"
+        }
+      }
+    },
+    {
+      "id": "elnido-2026-12-08",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 8,
+      "menu_name": "破碎混沌 Broken chaos",
+      "name_zh": "破碎混沌",
+      "brewery": "RaR Brewing",
+      "brewery_aliases": [
+        "Re Ale Revival",
+        "Real Ale Revival",
+        "Re Ale Revival Brewing",
+        "RaR",
+        "RaR Brewing"
+      ],
+      "aliases": [
+        "破碎混沌 Broken chaos",
+        "破碎混沌",
+        "Broken chaos",
+        "Broken Chaos"
+      ],
+      "identity_status": "confirmed",
+      "canonical_name": "Broken Chaos",
+      "style": "IPA - Imperial / Double New England / Hazy",
+      "abv": 9.1,
+      "description_zh": "Untappd 酒厂描述：与 Shred Beer 合酿的 hop saturated ale；青柠棉花糖、橙子果酱软糖、Sunkist 汽水；酒体极不透明、柔软。",
+      "observation": {
+        "abv": 9.1,
+        "price": 110,
+        "volume_ml": 300,
+        "currency": "CNY",
+        "observed_at": "2026-12-08",
+        "source": "menu_transcription"
+      },
+      "sources": [
+        {
+          "url": "https://untappd.com/b/rar-brewing-broken-chaos/6790108",
+          "kind": "community",
+          "access": "web_index_or_cache",
+          "checked_at": "2026-12-10",
+          "fields": [
+            "identity",
+            "style",
+            "abv",
+            "rating",
+            "flavor_notes",
+            "hops",
+            "process"
+          ]
+        }
+      ],
+      "rating": {
+        "score": 4.46,
+        "count": 393,
+        "url": "https://untappd.com/b/rar-brewing-broken-chaos/6790108",
+        "checked_at": "2026-12-10"
+      },
+      "issues": [
+        "brewery_alias_re_ale_revival_to_rar"
+      ],
+      "field_disagreements": {},
+      "sourced_facts": {
+        "sensory": {
+          "values": [
+            "青柠棉花糖、橙子果酱软糖、Sunkist 汽水；酒体极不透明、柔软"
+          ],
+          "sources": [
+            0
+          ],
+          "excerpt": "Notes of Plush Lime doused Marshmallows, Orange Marmalade Gummies & Sunkist Floats."
+        },
+        "hops": {
+          "values": [
+            "Citra",
+            "Freestyle Nelson",
+            "Motueka Hyperboost",
+            "Freestyle Motueka",
+            "Freestyle Nectaron"
+          ],
+          "sources": [
+            0
+          ],
+          "excerpt": "Hopped w/ Citra, Freestyle Nelson, Motueka Hyperboost, Freestyle Motueka, Freestyle Nectaron & a Blend of Hop Kiefs."
+        },
+        "process": {
+          "values": [
+            "与 Shred Beer 合酿；hop saturated ale"
+          ],
+          "sources": [
+            0
+          ],
+          "excerpt": "A Completely Filthy link up on some Saturated Hop Sauce with our Homies at Shred Beer."
+        }
+      }
+    },
+    {
+      "id": "elnido-2026-12-09",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 9,
+      "menu_name": "星蚀 A Dark",
+      "name_zh": "星蚀",
+      "brewery": "Radiant Beer Co.",
+      "brewery_aliases": [
+        "Radiant",
+        "Radiant Beer Co.",
+        "Radiant Beer Co"
+      ],
+      "aliases": [
+        "星蚀 A Dark",
+        "星蚀",
+        "A Dark",
+        "A Dark In the Light"
+      ],
+      "identity_status": "confirmed",
+      "canonical_name": "A Dark In the Light",
+      "style": "IPA - Black / Cascadian Dark Ale",
+      "abv": 7.1,
+      "description_zh": "Untappd 酒厂描述：2024 GABF 铜奖；Black IPA，酒花 Strata、Nelson、Citra、Simcoe；葡萄柚、柠檬皮、烘焙巧克力、黑麦、柑橘、甜瓜、冷萃咖啡烘烤感。酒厂 2024 描述写 6.8%，当前索引/菜单为 7.1%。",
+      "observation": {
+        "abv": 7.1,
+        "price": 70,
+        "volume_ml": 300,
+        "currency": "CNY",
+        "observed_at": "2026-12-08",
+        "source": "menu_transcription"
+      },
+      "sources": [
+        {
+          "url": "https://untappd.com/b/radiant-beer-co-a-dark-in-the-light/5626238",
+          "kind": "community",
+          "access": "web_index_or_cache",
+          "checked_at": "2026-12-10",
+          "fields": [
+            "identity",
+            "style",
+            "abv",
+            "rating",
+            "flavor_notes",
+            "hops",
+            "reputation"
+          ]
+        }
+      ],
+      "rating": {
+        "score": 3.94,
+        "count": 573,
+        "url": "https://untappd.com/b/radiant-beer-co-a-dark-in-the-light/5626238",
+        "checked_at": "2026-12-10"
+      },
+      "issues": [
+        "beer_page_2024_abv_6_8_vs_current_7_1"
+      ],
+      "field_disagreements": {},
+      "sourced_facts": {
+        "sensory": {
+          "values": [
+            "葡萄柚、柠檬皮、烘焙巧克力、黑麦、柑橘、甜瓜、冷萃咖啡烘烤感；酒花前向"
+          ],
+          "sources": [
+            0
+          ],
+          "excerpt": "aromas of grapefruit and lemon peel insidiously intertwine with baking chocolate and rye. Further dives into the depths of flavors reveal citrus and melon among a complementary cold brew roastiness."
+        },
+        "hops": {
+          "values": [
+            "Strata",
+            "Nelson",
+            "Citra",
+            "Simcoe"
+          ],
+          "sources": [
+            0
+          ],
+          "excerpt": "filled with near-black perfect portions of Strata, Nelson, Citra, and Simcoe"
+        },
+        "reputation": {
+          "values": [
+            {
+              "kind": "award",
+              "text": "2024 GABF Bronze Medal Winner"
+            }
+          ],
+          "sources": [
+            0
+          ],
+          "excerpt": "2024 GABF Bronze Medal Winner."
+        }
+      }
+    },
+    {
+      "id": "elnido-2026-12-11",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 12,
+      "menu_name": "尤尔朗姆 Yule Aged in Rum Barrels",
+      "name_zh": "尤尔朗姆",
+      "brewery": "To Øl",
+      "brewery_aliases": [
+        "To Øl",
+        "To Ol",
+        "To Øl Brewing"
+      ],
+      "aliases": [
+        "尤尔朗姆 Yule Aged in Rum Barrels",
+        "尤尔朗姆",
+        "Yule Aged in Rum Barrels",
+        "Yule Mælk Aged In Rum Barrels",
+        "Yule Mælk Rum Barrel Aged"
+      ],
+      "identity_status": "batch_unresolved",
+      "canonical_name": null,
+      "style": "Stout - Imperial / Double Milk",
+      "abv": 15,
+      "description_zh": "Untappd 有两个相近记录：Yule Mælk Aged In Rum Barrels (2019) 4.28/275，Yule Mælk Rum Barrel Aged 无年份版 4.20/453；菜单未标年份，按批次未决处理。",
+      "observation": {
+        "abv": 15,
+        "price": 110,
+        "volume_ml": 300,
+        "currency": "CNY",
+        "observed_at": "2026-12-08",
+        "source": "menu_transcription"
+      },
+      "sources": [
+        {
+          "url": "https://untappd.com/b/to-ol-yule-maelk-aged-in-rum-barrels-2019/3808956",
+          "kind": "community",
+          "access": "web_index_or_cache",
+          "checked_at": "2026-12-10",
+          "fields": [
+            "identity",
+            "style",
+            "abv"
+          ]
+        },
+        {
+          "url": "https://untappd.com/b/to-ol-yule-maelk-rum-barrel-aged/3495052",
+          "kind": "community",
+          "access": "web_index_or_cache",
+          "checked_at": "2026-12-10",
+          "fields": [
+            "identity",
+            "style",
+            "abv"
+          ]
+        }
+      ],
+      "rating": null,
+      "issues": [
+        "menu_omits_year_untappd_has_2019_and_nv"
+      ],
+      "field_disagreements": {}
+    },
+    {
+      "id": "elnido-2026-12-13",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 14,
+      "menu_name": "幽灵草莓大爆炸 Ghost Berry Blast",
+      "name_zh": "幽灵草莓大爆炸",
+      "brewery": "Long Live Beerworks",
+      "brewery_aliases": [
+        "Long Live!",
+        "Long Live",
+        "Long Live Beerworks"
+      ],
+      "aliases": [
+        "幽灵草莓大爆炸 Ghost Berry Blast",
+        "幽灵草莓大爆炸",
+        "Ghost Berry Blast",
+        "Ghost Berry Blast!"
+      ],
+      "identity_status": "version_unresolved",
+      "canonical_name": "Ghost Berry Blast!",
+      "style": "Sour - Fruited",
+      "abv": 5,
+      "description_zh": "Untappd 同名记录为 Sour - Fruited、5.0% ABV、3.88/132；菜单转录为 6.0% ABV，差异超出四舍五入，按版本未决处理，不套用评分。",
+      "observation": {
+        "abv": 6,
+        "price": 70,
+        "volume_ml": 300,
+        "currency": "CNY",
+        "observed_at": "2026-12-08",
+        "source": "menu_transcription"
+      },
+      "sources": [
+        {
+          "url": "https://untappd.com/b/long-live-beerworks-ghost-berry-blast/6298290",
+          "kind": "community",
+          "access": "web_index_or_cache",
+          "checked_at": "2026-12-10",
+          "fields": [
+            "identity",
+            "style",
+            "abv",
+            "rating"
+          ]
+        }
+      ],
+      "rating": null,
+      "issues": [
+        "menu_abv_6_vs_untappd_5_0"
+      ],
+      "field_disagreements": {}
+    },
+    {
+      "id": "elnido-2026-12-14",
+      "menu_id": "elnido-2026-12",
+      "menu_index": 15,
+      "menu_name": "带我飞 Beam me up",
+      "name_zh": "带我飞",
+      "brewery": "One Drop Brewing Co",
+      "brewery_aliases": [
+        "On drop",
+        "On Drop",
+        "One Drop",
+        "One Drop Brewing Co"
+      ],
+      "aliases": [
+        "带我飞 Beam me up",
+        "带我飞",
+        "Beam me up",
+        "Beam Me Up",
+        "BEAM ME UP*"
+      ],
+      "identity_status": "confirmed",
+      "canonical_name": "BEAM ME UP*",
+      "style": "Sour - Smoothie / Pastry",
+      "abv": 5.8,
+      "description_zh": "Untappd 酒厂描述：与 Azvex 合酿；热带水果、莓果、丝滑；芒果与黑莓果酱感，甜酸夸张。",
+      "observation": {
+        "abv": 5.8,
+        "price": 90,
+        "volume_ml": 300,
+        "currency": "CNY",
+        "observed_at": "2026-12-08",
+        "source": "menu_transcription"
+      },
+      "sources": [
+        {
+          "url": "https://untappd.com/b/one-drop-brewing-co-beam-me-up/6775692",
+          "kind": "community",
+          "access": "web_index_or_cache",
+          "checked_at": "2026-12-10",
+          "fields": [
+            "identity",
+            "style",
+            "abv",
+            "rating",
+            "flavor_notes",
+            "process"
+          ]
+        }
+      ],
+      "rating": {
+        "score": 4.24,
+        "count": 196,
+        "url": "https://untappd.com/b/one-drop-brewing-co-beam-me-up/6775692",
+        "checked_at": "2026-12-10"
+      },
+      "issues": [
+        "brewery_on_drop_ocr_vs_one_drop"
+      ],
+      "field_disagreements": {},
+      "sourced_facts": {
+        "sensory": {
+          "values": [
+            "热带水果、莓果浓郁、丝滑；芒果、黑莓果酱感；甜、酸、夸张"
+          ],
+          "sources": [
+            0
+          ],
+          "excerpt": "stacked with tropical fruit, berry richness and velvety indulgence from nose to finish. Mango comes in hot with waves of ripe tropical sweetness before blackberry fires back with a jammy burst of dark fruit intensity."
+        },
+        "process": {
+          "values": [
+            "与 Azvex 合酿"
+          ],
+          "sources": [
+            0
+          ],
+          "excerpt": "Brewed with our friends from Azvex, Beam Me Up is stacked with tropical fruit, berry richness and velvety indulgence from nose to finish."
+        }
+      }
+    }
+  ]
+}

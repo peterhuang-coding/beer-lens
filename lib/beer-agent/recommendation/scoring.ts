@@ -13,7 +13,7 @@ const BITTER_STYLE_KEYWORDS = [
 ];
 
 function hasStyleKeyword(style: string, keywords: string[]): boolean {
-  const lower = style.toLowerCase();
+  const lower = style.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
   return keywords.some((kw) => lower.includes(kw));
 }
 
@@ -187,6 +187,11 @@ export function scoreCandidates(
           fitScore += 15;
           personalReasons.push("符合你要的IPA");
         }
+      }
+
+      if (c === "想喝苦" && candidate.ibu != null && candidate.ibu >= 40) {
+        fitScore += 10;
+        personalReasons.push(`IBU ${candidate.ibu}，可作为偏苦的参考`);
       }
 
       if (c.includes("不苦") || c.includes("不要太苦")) {

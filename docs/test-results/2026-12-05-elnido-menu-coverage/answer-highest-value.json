@@ -1,0 +1,38 @@
+{
+  "evidenceLayer": "same production decision path; field-replayed menu; no model/network",
+  "question": "这里最高性价比的是什么？",
+  "constraints": [
+    "priceGoal:compare"
+  ],
+  "picks": {
+    "topPick": {
+      "candidateId": "ocr_4",
+      "label": "首选",
+      "reason": "65元 / 300ml，21.67元/100ml",
+      "worthScore": 50,
+      "fitScore": 58
+    },
+    "safePick": {
+      "candidateId": "ocr_12",
+      "label": "备选",
+      "reason": "65元 / 300ml，21.67元/100ml",
+      "worthScore": 50,
+      "fitScore": 50
+    },
+    "explorePick": {
+      "candidateId": "",
+      "label": "",
+      "reason": "暂无候选酒",
+      "worthScore": 0,
+      "fitScore": 0
+    },
+    "avoidOrCaution": {
+      "candidateId": "",
+      "label": "",
+      "reason": "暂无候选酒",
+      "worthScore": 0,
+      "fitScore": 0
+    }
+  },
+  "reply": "第1号 逐浪 rhythm seekers：85元 / 300ml，28.33元/100ml；ABV 5.2%。\n第2号 凌云 L'Aspiration：75元 / 300ml，25.00元/100ml；ABV 5.3%。\n第3号 本原皮尔森 Wills pils：75元 / 300ml，25.00元/100ml；ABV 5%。\n第4号 摸金校尉 Plunder Buddies：65元 / 300ml，21.67元/100ml；ABV 7%。\n第5号 街区IPA IPA De Quartier：85元 / 300ml，28.33元/100ml；ABV 6%。\n第6号 战雾 Haze War：85元 / 300ml，28.33元/100ml；ABV 6%。\n第7号 崩#0037 Demolition#0037：85元 / 300ml，28.33元/100ml；ABV 7%。\n第8号 随性一笔 Loose Strokes：70元 / 300ml，23.33元/100ml；ABV 8%。\n第9号 星蚀 A Dark in the Light：70元 / 300ml，23.33元/100ml；ABV 7.1%。\n第11号 烈日下的粉碎机 Sunsmasher 2026：90元 / 300ml，30.00元/100ml；ABV 5.8%。\n第12号 尤尔朗姆 Yule Aged in Rum Barrels：110元 / 300ml，36.67元/100ml；ABV 11.5%。\n第13号 红酸荔枝 Love Lychee：65元 / 300ml，21.67元/100ml；ABV 2.5%。\n第14号 幽灵草莓大爆炸 Ghost Berry Blast：70元 / 300ml，23.33元/100ml；ABV 6%。\n第15号 带我飞 See Me Fly：90元 / 300ml，30.00元/100ml；ABV 5.8%。\n首选 摸金校尉 Plunder Buddies：在可比较候选中单位价较低。\n备选 红酸荔枝 Love Lychee：杯价相同，容量300ml。\n以上只比较当前酒单图示价格，单位价低不代表品质更好；币种、消费形式需一致，不能据此声称市场最低价。实际苦度与新鲜度仍需确认。"
+}

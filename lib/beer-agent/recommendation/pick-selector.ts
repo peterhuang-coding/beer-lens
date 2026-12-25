@@ -13,7 +13,7 @@ const SAFE_STYLE_KEYWORDS = [
 ];
 
 function hasSafeStyle(style: string): boolean {
-  const lower = style.toLowerCase();
+  const lower = style.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
   return SAFE_STYLE_KEYWORDS.some((kw) => lower.includes(kw));
 }
 
@@ -53,7 +53,14 @@ function firstUnpicked(
  * candidates). When nothing is left, avoidOrCaution gets an empty
  * candidateId and the reply builder omits that line.
  */
-export function selectPicks(candidates: ScoredCandidate[], preferredTopId?: string | null): PickResult {
+export function selectPicks(
+  candidates: ScoredCandidate[],
+  preferredTopId?: string | null,
+  /** Explicit taste constraints (清爽/不苦/style) outrank rating-only gains. */
+  preferFit = false,
+  /** Numbered menus need distinct, addressable roles for later turns. */
+  distinctRoles = false,
+): PickResult {
   const emptyPick = () => ({
     candidateId: "",
     label: "",
@@ -73,9 +80,15 @@ export function selectPicks(candidates: ScoredCandidate[], preferredTopId?: stri
 
   const pickedIds = new Set<string>();
 
-  // ── topPick: highest combined score ──
+  // ── topPick: explicit price preference first; otherwise highest combined
+  //    score. When the user stated a taste constraint, fit must outrank a
+  //    rating-only advantage (e.g. a rated dark lager must not beat the
+  //    crisp Pilsner/Kölsch the user actually asked for). ──
+  const combined = (c: ScoredCandidate) => c.worthScore + c.fitScore;
   const topPick = candidates.find((candidate) => candidate.candidateId === preferredTopId) ?? [...candidates].sort(
-    (a, b) => b.worthScore + b.fitScore - (a.worthScore + a.fitScore),
+    preferFit
+      ? (a, b) => b.fitScore - a.fitScore || combined(b) - combined(a)
+      : (a, b) => combined(b) - combined(a),
   )[0];
   pickedIds.add(topPick.candidateId);
 
@@ -101,6 +114,9 @@ export function selectPicks(candidates: ScoredCandidate[], preferredTopId?: stri
   } else {
     safePick = safePoolBest;
   }
+  if (distinctRoles && safePick === topPick) {
+    safePick = safePoolBest ?? firstUnpicked(candidates, pickedIds) ?? topPick;
+  }
   if (safePick !== topPick) pickedIds.add(safePick.candidateId);
 
   // ── explorePick: highest worthScore among risky / low-fit, excluding
@@ -125,8 +141,8 @@ export function selectPicks(candidates: ScoredCandidate[], preferredTopId?: stri
 
   return {
     topPick: toPickItem(topPick, "最佳"),
-    safePick: toPickItem(safePick ?? topPick, "最稳"),
-    explorePick: toPickItem(explorePick ?? topPick, "尝新"),
+    safePick: distinctRoles && safePick === topPick ? emptyPick() : toPickItem(safePick, "最稳"),
+    explorePick: distinctRoles && !explorePick ? emptyPick() : toPickItem(explorePick ?? topPick, "尝新"),
     avoidOrCaution: avoidOrCaution
       ? toPickItem(avoidOrCaution, "谨慎")
       : emptyPick(),

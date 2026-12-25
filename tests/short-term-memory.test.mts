@@ -69,6 +69,7 @@ test('a spaced ordinal follow-up narrows the remembered menu to that item', asyn
   assert.equal(result.candidates.length, 1);
   assert.equal(result.candidates[0].candidateId, 'second');
   assert.equal(result.picks.topPick.candidateId, 'second');
+  assert.ok(!result.reply.includes('整单解读'), 'a follow-up must not repeat the whole initial menu');
   await updateShortTermMemory({ userId, conversationId, messages: [{ role: 'user', content: '第 2 款评分' }] } as never, {
     traceId: 'follow-up-trace', turnId: 'follow-up-turn', reply: result.reply, candidates: result.candidates,
     picks: result.picks, intentResult: { intent: 'follow_up_filter' },
@@ -149,4 +150,23 @@ test('an explicit remember-preference request persists the correction and rebuil
   assert.equal(corrections.corrections.at(-1)?.targetValue, 'IPA');
   assert.ok(profile.preferredStyles.some((style) => style.value === 'IPA'));
   assert.equal(result.data?.updatedProfile, true);
+});
+
+test('a taste follow-up stays on the active menu and does not erase the budget', async () => {
+  const userId = 'taste-budget', conversationId = 'taste-menu';
+  await writeMenu(userId, conversationId);
+  for (const text of ['预算60元以内', '我怕苦，想喝 IPA', '我不怕苦，想喝IPA']) {
+    const messages = [{ role: 'user', content: text }];
+    const result = await executeRecommendation({ userId, conversationId, lastUserText: text, messages, hasImage: false } as never, {});
+    const intent = result.skillId === 'follow-up-filter' ? 'follow_up_filter' : 'menu_recommend';
+    await updateShortTermMemory({ userId, conversationId, messages } as never,
+      { ...result, traceId: 'follow', intentResult: { intent } } as never);
+    const memory = await readShortTermMemory(conversationId, userId);
+    assert.equal(memory?.lastMenu?.traceId, 'menu-trace', text);
+    assert.ok(memory?.currentConstraints?.includes('maxPrice:60'), text);
+    if (text.includes('IPA')) {
+      assert.equal(result.picks.topPick.candidateId, '', 'only IPA costs 65');
+      assert.equal(memory?.currentConstraints?.includes('不苦'), text.startsWith('我怕苦'));
+    }
+  }
 });

@@ -32,6 +32,16 @@ test('distinct offers with unresolved serving survive recommendation',()=>{
  assert.equal(recommendFromCandidates([a,b],null,[],false).candidates.length,2);
 });
 
+test('accented Kölsch earns crisp fit and enters the safe-pick pool',()=>{
+ const result=recommendFromCandidates([
+  make('1',60,'Czech Pilsner'),
+  make('4',90,'DDH Hazy Pale Ale'),
+  make('7',55,'Kölsch'),
+ ],null,['crisp','不苦'],false,'我偏好清爽、不太苦的啤酒，也关心价格。',{initialMenu:true});
+ assert.equal(result.candidates.find(candidate=>candidate.candidateId==='7')?.fitScore,65);
+ assert.equal(result.picks.safePick.candidateId,'7');
+});
+
 test('not-bitter request prefers the lower-IBU beer among otherwise equal IPA candidates',()=>{
  const highIbu={...make('1',60),displayName:'High IBU IPA',ibu:80};
  const lowIbu={...make('2',60),displayName:'Low IBU IPA',ibu:20};
@@ -56,4 +66,36 @@ test('lower unit price never overrides a hard total-price budget',()=>{
  const result=recommendFromCandidates([within,over],null,['maxPrice:50','priceGoal:unit'],false);
  assert.equal(result.picks.topPick.candidateId,'1');
  assert.ok(result.candidates.find(candidate=>candidate.candidateId==='2')?.riskFlags.some(flag=>flag.includes('预算')));
+});
+
+test('whole-menu role order is the one the next ordinal follow-up will see', () => {
+  const rows = ['7','4','8'].map(id => make(id, 60, 'Hazy IPA'));
+  for (const count of [3,2,1]) {
+    const {reply,picks} = recommendFromCandidates(rows.slice(0,count),null,['IPA'],false,'整张酒单逐款介绍',{initialMenu:true});
+    const printed = Array.from(reply.matchAll(/^\d+\. #(\d+)/gm), match => match[1]);
+    const stored = [picks.topPick,picks.safePick,picks.explorePick].map(p=>p.candidateId).filter(Boolean);
+    assert.deepEqual(stored,printed);
+    assert.equal(new Set(printed).size,count);
+    assert.ok(!printed.includes(picks.avoidOrCaution.candidateId));
+  }
+});
+
+test('brief origin answer gives a dated estimate and lets the user ask for the breakdown', () => {
+  const menu = [{...make('4',65),brewery:'RaR',volumeMl:300,servingMode:'draught',currency:'CNY'}];
+  const quick = recommendFromCandidates(menu,null,[],false,'比原酒厂买便宜吗',{compact:true});
+  assert.match(quick.reply, /#4.*估算/);
+  assert.match(quick.reply, /同厂.*同款/);
+  assert.match(quick.reply, /汇率.*\d{4}-\d\d-\d\d/);
+  assert.ok(quick.reply.length < 280);
+  assert.equal(quick.picks.topPick.candidateId, '4');
+  const full = recommendFromCandidates(menu,null,[],false,'原厂比价明细',{compact:true});
+  assert.match(full.reply, /覆盖：原厂档位/);
+});
+
+test('a hard cap can be explained without endorsing an over-budget beer', () => {
+  const menu = [make('1',45,'Lager'),make('4',65),make('9',70)];
+  const result = recommendFromCandidates(menu,null,['maxPrice:60','IPA'],false,'60元内想喝 IPA',{compact:true});
+  assert.equal(result.picks.topPick.candidateId,'');
+  assert.match(result.reply,/60.*65.*5元/);
+  assert.doesNotMatch(result.reply,/首选|初步建议|Lager/);
 });
